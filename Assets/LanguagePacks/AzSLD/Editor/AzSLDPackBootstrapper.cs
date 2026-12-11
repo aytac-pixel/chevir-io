@@ -13,7 +13,7 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
 {
     /// <summary>
     /// Creates the AzSLD pack: the A1 level as 10 units (the home path of the design), its vocabulary as sign
-    /// entries (25 still letters, numerals and A1 words), the 10 A1 stories (Story 1 complete,
+    /// entries (24 taught letters, numerals and A1 words), the 10 A1 stories (Story 1 complete,
     /// the rest listed as coming soon) plus the shared registry and gamification config. Safe to re-run:
     /// existing assets and content edits are kept. Word lists are proposals for the content team; every sign's
     /// AzSLD form must be confirmed with native AzSL signers before recording references.
@@ -164,7 +164,7 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
         private static readonly UnitSpec[] Units =
         {
             // Unit 1 teaches letters only (no facial expressions, no fingerspelled words), decided 2026-11-13.
-            // The moving letters (Ç, G, Ğ, Ö, Ü, Y, Z) are left out, decided 2026-11-23: 25 letters remain.
+            // The moving letters (Ç, G, Ğ, Ö, Ü, Y, Z) are left out, decided 2026-11-23, and Q, decided 2026-12-11: 24 letters remain.
             new UnitSpec { En = "Alphabet", Az = "Əlifba", Category = "daktil", Icon = "alphabet",
                 GuideEn = "Show each letter with your dominant hand at shoulder height, palm towards the viewer.",
                 GuideAz = "Hər hərfi əsas əlinlə, çiyin hündürlüyündə, ovucu qarşı tərəfə göstər." },
@@ -189,8 +189,8 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
                 GuideAz = "Bütün səviyyəni təkrarla, sonra A2-yə keçmək üçün imtahanı (20 təsadüfi işarə, 80% düzgün) keç." }
         };
 
-        /// <summary>Unit 1 lessons over the 25 still letters: A–E, Ə–I, İ–L, M–R, S–V (indices into that list).</summary>
-        private static readonly int[] Unit1LessonBounds = { 0, 5, 10, 15, 20, 25 };
+        /// <summary>Unit 1 lessons over the 24 taught letters: A–E, Ə–I, İ–L, M–R, S–V (indices into that list).</summary>
+        private static readonly int[] Unit1LessonBounds = { 0, 5, 10, 14, 19, 24 };
 
         // Story N closes unit N and uses only signs taught up to that unit (scripts: kurikulum/Hekayeler_A1_ssenari.md).
         private static readonly string[][] Stories =
@@ -808,9 +808,9 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
             foreach (string letter in AzSLDLanguagePack.Alphabet)
             {
                 string id = AzSLDLanguagePack.LetterId(letter);
-                if (AzSLDLanguagePack.IsMovingLetter(letter))
+                if (AzSLDLanguagePack.IsExcludedLetter(letter))
                 {
-                    // Moving letters are not taught: out of the dictionary, so no lesson, review or quiz picks them.
+                    // Moving letters and Q are not taught: out of the dictionary, so no lesson, review or quiz picks them.
                     string movingId = id;
                     dictionary.EditorRemoveWhere(s => s != null && s.SignId == movingId);
                     string stale = Root + "/Signs/Dictionary/Letters/" + CevirAssetUtility.SafeFileName(id) + ".asset";

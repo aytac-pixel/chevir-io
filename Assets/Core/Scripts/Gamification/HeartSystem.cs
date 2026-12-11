@@ -36,6 +36,14 @@ namespace Cevir.Core.Gamification
             _utcNow = utcNow ?? (() => DateTime.UtcNow);
         }
 
+        /// <summary>
+        /// True for test accounts with unlimited hearts (profiles.unlimited_hearts, set by the team in the database):
+        /// mistakes then cost nothing and lessons always start.
+        /// </summary>
+        public Func<bool> UnlimitedSource { get; set; }
+
+        public bool IsUnlimited => UnlimitedSource != null && UnlimitedSource();
+
         public TimeSpan RegenInterval => TimeSpan.FromMinutes(Math.Max(1, _config.heartRegenMinutes));
         public bool RetryCameraSignInPlace => _config.retryCameraSignInPlace;
 
@@ -79,7 +87,7 @@ namespace Cevir.Core.Gamification
 
         public int Hearts => _get();
         public int MaxHearts => _config.maxHearts;
-        public bool HasHearts => _get() > 0;
+        public bool HasHearts => IsUnlimited || _get() > 0;
         public bool IsFull => _get() >= _config.maxHearts;
 
         public int SoftFailuresPerHeart => _config.softFailuresPerHeart;
@@ -87,6 +95,7 @@ namespace Cevir.Core.Gamification
         /// <summary>Wrong answer in a quiz, or a failed gate question.</summary>
         public bool LoseHeart()
         {
+            if (IsUnlimited) return false;
             int hearts = _get();
             if (hearts <= 0) return false;
             Set(hearts - 1);

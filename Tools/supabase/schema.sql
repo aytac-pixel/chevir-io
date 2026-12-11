@@ -24,6 +24,8 @@ alter table public.profiles add column if not exists name_sign     text    not n
 -- «Məlumatlarımla Chevir-i inkişaf etdirməyə kömək et»: the learner allows saving their sign attempts (asked at sign-up).
 alter table public.profiles add column if not exists data_consent    boolean not null default false;
 alter table public.profiles add column if not exists data_consent_at timestamptz;
+-- Test accounts that never lose hearts. Only the team sets it (SQL Editor / Table Editor); the app cannot change it.
+alter table public.profiles add column if not exists unlimited_hearts boolean not null default false;
 
 -- The app's full saved progress (lessons, hearts, streak, mastery ...) as JSON text. Private to its owner.
 create table if not exists public.progress (
@@ -191,6 +193,14 @@ begin
         end if;
     end if;
     new.updated_at := now();
+    -- Unlimited hearts are set only by the team (dashboard), never by a learner through the API.
+    if auth.role() in ('anon', 'authenticated') then
+        if tg_op = 'INSERT' then
+            new.unlimited_hearts := false;
+        else
+            new.unlimited_hearts := old.unlimited_hearts;
+        end if;
+    end if;
     -- When the data permission was given (or taken back).
     if tg_op = 'INSERT' then
         if new.data_consent then new.data_consent_at := now(); end if;

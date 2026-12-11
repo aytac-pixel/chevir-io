@@ -30,9 +30,18 @@ namespace Cevir.LanguagePacks.AzSLD
         /// </summary>
         public static readonly string[] MovingLetters = { "Ç", "G", "Ğ", "Ö", "Ü", "Y", "Z" };
 
+        /// <summary>Other letters left out of the lessons, exercises and checks (Q, decided 2026-12-11).</summary>
+        public static readonly string[] RemovedLetters = { "Q" };
+
         public static bool IsMovingLetter(string letter)
         {
             return System.Array.IndexOf(MovingLetters, letter) >= 0;
+        }
+
+        /// <summary>True for every letter that is not taught: the moving letters and <see cref="RemovedLetters"/>.</summary>
+        public static bool IsExcludedLetter(string letter)
+        {
+            return IsMovingLetter(letter) || System.Array.IndexOf(RemovedLetters, letter) >= 0;
         }
 
         public static readonly string[] Numerals = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };

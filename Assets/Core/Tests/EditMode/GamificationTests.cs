@@ -29,6 +29,21 @@ namespace Cevir.Core.Tests
         }
 
         [Test]
+        public void UnlimitedHeartsAreNeverLost()
+        {
+            int hearts = 1;
+            var system = new HeartSystem(GamificationConfig.CreateDefault(), () => hearts, v => hearts = v);
+            system.UnlimitedSource = () => true;
+
+            Assert.IsFalse(system.LoseHeart());
+            Assert.IsFalse(system.RegisterSoftFailure(system.SoftFailuresPerHeart));
+            Assert.AreEqual(1, hearts);
+
+            hearts = 0;
+            Assert.IsTrue(system.HasHearts);
+        }
+
+        [Test]
         public void OneHeartComesBackEveryTwoHours()
         {
             DateTime now = new DateTime(2026, 11, 14, 10, 0, 0, DateTimeKind.Utc);

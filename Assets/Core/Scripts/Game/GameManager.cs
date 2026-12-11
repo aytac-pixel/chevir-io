@@ -77,6 +77,17 @@ namespace Cevir.Core.Game
         public GamificationConfig Config => gamificationConfig;
 
         public HeartSystem Hearts { get; private set; }
+
+        private bool _unlimitedHearts;
+
+        /// <summary>Test accounts (profiles.unlimited_hearts): hearts are never lost. Read from the server on every sync.</summary>
+        public void SetUnlimitedHearts(bool on)
+        {
+            if (_unlimitedHearts == on) return;
+            _unlimitedHearts = on;
+            if (on && Hearts != null) Hearts.RefillAll();
+            NotifyProfileChanged();
+        }
         public StreakSystem Streak { get; private set; }
         public XpSystem Xp { get; private set; }
         public ReviewScheduler Reviews { get; private set; }
@@ -153,6 +164,7 @@ namespace Cevir.Core.Game
 
             Hearts = new HeartSystem(gamificationConfig, () => Progress.hearts, v => Progress.hearts = v,
                 () => Progress.heartsRegenUtcTicks, v => Progress.heartsRegenUtcTicks = v, () => UtcNow());
+            Hearts.UnlimitedSource = () => _unlimitedHearts;
             Hearts.Tick();
             Streak = new StreakSystem(gamificationConfig, Progress.streak);
             Xp = new XpSystem(gamificationConfig, Progress.xp);
@@ -277,6 +289,7 @@ namespace Cevir.Core.Game
             if (Progress.hearts < 0) Progress.hearts = gamificationConfig.maxHearts;
             if (Progress.joinedUtcTicks == 0) Progress.joinedUtcTicks = UtcNow().Ticks;
             Loc.SetLanguage(Progress.uiLanguage);
+            if (_unlimitedHearts) Progress.hearts = gamificationConfig.maxHearts;
             Hearts.Tick();
             Streak.Evaluate(LocalNow());
             _store.Save(Progress);

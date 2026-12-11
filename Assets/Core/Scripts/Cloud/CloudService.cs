@@ -443,6 +443,7 @@ namespace Cevir.Core.Cloud
             _synced = false;
             _uploadPending = false;
             _game.SetServices(_localLeague, null);
+            _game.SetUnlimitedHearts(false);
             _game.ResetLocalProgress();
             AvatarStore.Delete();
             SetState(CloudState.SignedOut);
@@ -461,12 +462,29 @@ namespace Cevir.Core.Cloud
 
         // ------------------------------------------------------------------ sync
 
+        /// <summary>Test accounts with unlimited hearts. A database without the column yet answers 400: keep it off.</summary>
+        private void RefreshUnlimitedHearts(string userId)
+        {
+            _client.Select("profiles?select=unlimited_hearts&id=eq." + userId, response =>
+            {
+                if (!response.Ok)
+                {
+                    if (response.Status == 400 || response.Status == 404) _game.SetUnlimitedHearts(false);
+                    return; // offline: keep the last answer
+                }
+
+                UnlimitedHeartsRows rows = SupabaseClient.ParseArray<UnlimitedHeartsRows>(response.Body);
+                _game.SetUnlimitedHearts(rows.items.Count > 0 && rows.items[0].unlimited_hearts);
+            });
+        }
+
         /// <summary>Downloads the stored progress, keeps the newer copy, settles finished league weeks and loads the ranking.</summary>
         public void Sync()
         {
             if (_client == null || !_client.HasSession) return;
             _nextRetry = Time.unscaledTime + 30f;
             string userId = _client.UserId;
+            RefreshUnlimitedHearts(userId);
 
             _client.Select("progress?select=user_id,data,client_updated&user_id=eq." + userId, response =>
             {
