@@ -25,6 +25,10 @@ El və üz modelləri (`hand_landmarker`, `face_landmarker`) layihəyə artıq d
 2. Menyuda **Chevir > Setup > 1. Configure Mobile Project (one click)**.
    - TextMeshPro resursları idxal olunarsa, eyni menyunu bir dəfə də bas.
    - Bu addım AzSLD dil paketini (A1 səviyyəsi, 10 bölmə, 10 hekayə), Nunito şriftini (Azərbaycan hərfləri və kiril daxil), əsas səhnəni (`Assets/Scenes/Main.unity`), dörd əsas ekranı (Dərs, Hekayə, Liqa, Profil), giriş/qeydiyyat ekranını, dərs və hekayə ekranlarını, Android/iOS ayarlarını (portret, kamera və internet icazəsi, loqodan tətbiq ikonu, `com.chevirapp.cevir`) hazırlayır.
+   - Səhnə, ekranlar və arxa fonlar bu addımda yaranır (git-də saxlanmır). Ona görə layihəni ilk dəfə açanda ekran boşdur; Unity özü də "Əsas səhnə hələ qurulmayıb" deyib **Qur** təklif edir.
+   - Sonrakı açılışlarda səhnə boş görünərsə: **Chevir > Open Main Scene**.
+   - Səma arxa fonu (saata və havaya görə), mətnlər və dərs siyahısı yalnız **Play** basanda dolur, Scene pəncərəsində yarımçıq görünməsi normaldır.
+   - **Game** pəncərəsinin yuxarısındakı ölçü siyahısında **+** ilə `1080 x 1920` (portret) əlavə et və seç, telefondakı kimi görünsün.
 3. **Play** düyməsinə bas. Verilənlər bazası qoşulubsa (aşağıda, 3a), əvvəlcə qeydiyyat/giriş ekranı açılır; sonra Dərs ekranı, 1-ci bölmə (Əlifba: 25 hərf, 5 dərs + təkrar; hərəkətli hərflər Ç, G, Ğ, Ö, Ü, Y, Z çıxarılıb) aktivdir. Kompüterin kamerası ilə də yoxlaya bilərsən.
 
 ## 3a. Verilənlər bazası (Supabase): hesablar, irəliləyiş və liqa
