@@ -559,7 +559,7 @@ namespace Cevir.Core.UI
         private void RefreshHud()
         {
             if (_game == null) return;
-            if (heartsLabel != null) heartsLabel.text = _game.Hearts.Hearts.ToString();
+            if (heartsLabel != null) heartsLabel.text = _game.Hearts.DisplayText;
 
             if (xpLabel != null) xpLabel.text = _game.Xp.Total.ToString();
         }
