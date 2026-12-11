@@ -133,17 +133,21 @@ namespace Cevir.Core.Cloud
         public string name_sign;
     }
 
-    /// <summary>profiles.unlimited_hearts: test accounts that never lose hearts (only the team can set it).</summary>
+    /// <summary>
+    /// Test-account switches on profiles that only the team can set: unlimited_hearts (hearts are never lost) and
+    /// unlock_all (every unit, lesson and story open).
+    /// </summary>
     [Serializable]
-    public sealed class UnlimitedHeartsRow
+    public sealed class TesterFlagsRow
     {
         public bool unlimited_hearts;
+        public bool unlock_all;
     }
 
     [Serializable]
-    public sealed class UnlimitedHeartsRows
+    public sealed class TesterFlagsRows
     {
-        public List<UnlimitedHeartsRow> items = new List<UnlimitedHeartsRow>();
+        public List<TesterFlagsRow> items = new List<TesterFlagsRow>();
     }
 
     /// <summary>The learner's answer to «Məlumatlarımla Chevir-i inkişaf etdirməyə kömək et» (sign samples).</summary>

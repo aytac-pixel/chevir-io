@@ -444,6 +444,7 @@ namespace Cevir.Core.Cloud
             _uploadPending = false;
             _game.SetServices(_localLeague, null);
             _game.SetUnlimitedHearts(false);
+            _game.SetUnlockAll(false);
             _game.ResetLocalProgress();
             AvatarStore.Delete();
             SetState(CloudState.SignedOut);
@@ -462,19 +463,26 @@ namespace Cevir.Core.Cloud
 
         // ------------------------------------------------------------------ sync
 
-        /// <summary>Test accounts with unlimited hearts. A database without the column yet answers 400: keep it off.</summary>
-        private void RefreshUnlimitedHearts(string userId)
+        /// <summary>Test accounts (unlimited hearts, everything open). A database without the columns answers 400: keep them off.</summary>
+        private void RefreshTesterFlags(string userId)
         {
-            _client.Select("profiles?select=unlimited_hearts&id=eq." + userId, response =>
+            _client.Select("profiles?select=unlimited_hearts,unlock_all&id=eq." + userId, response =>
             {
                 if (!response.Ok)
                 {
-                    if (response.Status == 400 || response.Status == 404) _game.SetUnlimitedHearts(false);
+                    if (response.Status == 400 || response.Status == 404)
+                    {
+                        _game.SetUnlimitedHearts(false);
+                        _game.SetUnlockAll(false);
+                    }
+
                     return; // offline: keep the last answer
                 }
 
-                UnlimitedHeartsRows rows = SupabaseClient.ParseArray<UnlimitedHeartsRows>(response.Body);
-                _game.SetUnlimitedHearts(rows.items.Count > 0 && rows.items[0].unlimited_hearts);
+                TesterFlagsRows rows = SupabaseClient.ParseArray<TesterFlagsRows>(response.Body);
+                TesterFlagsRow row = rows.items.Count > 0 ? rows.items[0] : new TesterFlagsRow();
+                _game.SetUnlimitedHearts(row.unlimited_hearts);
+                _game.SetUnlockAll(row.unlock_all);
             });
         }
 
@@ -484,7 +492,7 @@ namespace Cevir.Core.Cloud
             if (_client == null || !_client.HasSession) return;
             _nextRetry = Time.unscaledTime + 30f;
             string userId = _client.UserId;
-            RefreshUnlimitedHearts(userId);
+            RefreshTesterFlags(userId);
 
             _client.Select("progress?select=user_id,data,client_updated&user_id=eq." + userId, response =>
             {

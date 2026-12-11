@@ -26,6 +26,8 @@ alter table public.profiles add column if not exists data_consent    boolean not
 alter table public.profiles add column if not exists data_consent_at timestamptz;
 -- Test accounts that never lose hearts. Only the team sets it (SQL Editor / Table Editor); the app cannot change it.
 alter table public.profiles add column if not exists unlimited_hearts boolean not null default false;
+-- Test accounts with every unit, lesson and story open. Also set only by the team.
+alter table public.profiles add column if not exists unlock_all boolean not null default false;
 
 -- The app's full saved progress (lessons, hearts, streak, mastery ...) as JSON text. Private to its owner.
 create table if not exists public.progress (
@@ -193,12 +195,14 @@ begin
         end if;
     end if;
     new.updated_at := now();
-    -- Unlimited hearts are set only by the team (dashboard), never by a learner through the API.
+    -- Test-account switches are set only by the team (dashboard), never by a learner through the API.
     if auth.role() in ('anon', 'authenticated') then
         if tg_op = 'INSERT' then
             new.unlimited_hearts := false;
+            new.unlock_all := false;
         else
             new.unlimited_hearts := old.unlimited_hearts;
+            new.unlock_all := old.unlock_all;
         end if;
     end if;
     -- When the data permission was given (or taken back).

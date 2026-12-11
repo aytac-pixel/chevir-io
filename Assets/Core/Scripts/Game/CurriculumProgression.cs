@@ -48,6 +48,9 @@ namespace Cevir.Core.Game
     /// </summary>
     public sealed class CurriculumProgression
     {
+        /// <summary>Test accounts (profiles.unlock_all): every lesson and gate can be opened in any order.</summary>
+        public bool UnlockAll { get; set; }
+
         public List<PathNode> Build(ILanguagePack pack, PackProgress progress)
         {
             var nodes = new List<PathNode>();
@@ -80,6 +83,7 @@ namespace Cevir.Core.Game
                             activeAssigned = true;
                         }
                         else state = NodeState.Locked;
+                        if (UnlockAll && state == NodeState.Locked) state = NodeState.Unlocked;
 
                         allLessonsDone &= completed;
                         nodes.Add(new PathNode
@@ -104,6 +108,7 @@ namespace Cevir.Core.Game
                     activeAssigned = true;
                 }
                 else gateState = level.GateTest.allowTestOut ? NodeState.Unlocked : NodeState.Locked;
+                if (UnlockAll && gateState == NodeState.Locked) gateState = NodeState.Unlocked;
 
                 nodes.Add(new PathNode
                 {

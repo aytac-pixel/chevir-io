@@ -315,6 +315,29 @@ namespace Cevir.Core.Tests
         }
 
         [Test]
+        public void UnlockAllOpensEveryStoryAndLesson()
+        {
+            StoryTestPack pack = StoryTestPack.WithAlphabet();
+            UnitData unit1 = StoryTestPack.Unit("u1", 2);
+            UnitData unit2 = StoryTestPack.Unit("u2", 2);
+            pack.AddLevel("a1", unit1, unit2);
+            pack.AddStory(1, unit1);
+            pack.AddStory(2, unit2);
+            var progress = new PackProgress();
+
+            foreach (StoryEntry entry in StoryProgression.Build(pack, progress, true))
+            {
+                Assert.AreEqual(StoryState.Unlocked, entry.State);
+            }
+
+            var progression = new CurriculumProgression { UnlockAll = true };
+            foreach (PathNode node in progression.Build(pack, progress))
+            {
+                Assert.AreNotEqual(NodeState.Locked, node.State);
+            }
+        }
+
+        [Test]
         public void CheckpointUnitCompletesOnlyThroughTheGate()
         {
             StoryTestPack pack = StoryTestPack.WithAlphabet();

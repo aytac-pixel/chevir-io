@@ -29,6 +29,12 @@ namespace Cevir.Core.Stories
     {
         public static List<StoryEntry> Build(ILanguagePack pack, PackProgress progress)
         {
+            return Build(pack, progress, false);
+        }
+
+        /// <param name="unlockAll">Test accounts (profiles.unlock_all): every story is open.</param>
+        public static List<StoryEntry> Build(ILanguagePack pack, PackProgress progress, bool unlockAll)
+        {
             var entries = new List<StoryEntry>();
             if (pack == null || pack.Stories == null) return entries;
 
@@ -37,7 +43,7 @@ namespace Cevir.Core.Stories
                 if (story == null) continue;
                 StoryState state;
                 if (progress.IsStoryCompleted(story.Id)) state = StoryState.Completed;
-                else if (IsUnlocked(story, pack, progress)) state = StoryState.Unlocked;
+                else if (unlockAll || IsUnlocked(story, pack, progress)) state = StoryState.Unlocked;
                 else state = StoryState.Locked;
 
                 entries.Add(new StoryEntry

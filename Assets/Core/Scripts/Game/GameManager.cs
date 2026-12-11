@@ -80,6 +80,14 @@ namespace Cevir.Core.Game
 
         private bool _unlimitedHearts;
 
+        /// <summary>Test accounts (profiles.unlock_all): all units, lessons and stories open. Read from the server on every sync.</summary>
+        public void SetUnlockAll(bool on)
+        {
+            if (_progression.UnlockAll == on) return;
+            _progression.UnlockAll = on;
+            RebuildPath();
+        }
+
         /// <summary>Test accounts (profiles.unlimited_hearts): hearts are never lost. Read from the server on every sync.</summary>
         public void SetUnlimitedHearts(bool on)
         {
@@ -473,7 +481,7 @@ namespace Cevir.Core.Game
                 ? _progression.Build(ActivePack, ActivePackProgress)
                 : new List<PathNode>();
             _unitPath = UnitPathBuilder.Build(_path);
-            _stories = ActivePack != null ? StoryProgression.Build(ActivePack, ActivePackProgress) : new List<StoryEntry>();
+            _stories = ActivePack != null ? StoryProgression.Build(ActivePack, ActivePackProgress, _progression.UnlockAll) : new List<StoryEntry>();
             if (PathChanged != null) PathChanged(_path);
         }
 
