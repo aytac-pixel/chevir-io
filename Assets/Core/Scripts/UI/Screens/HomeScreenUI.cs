@@ -118,7 +118,7 @@ namespace Cevir.Core.UI
 
             LevelPathSummary current = _game.CurrentLevel;
             if (levelBadgeLabel != null) levelBadgeLabel.text = current != null ? current.Level.Title : "A1";
-            if (heartsLabel != null) heartsLabel.text = _game.Hearts.DisplayText;
+            if (heartsLabel != null) heartsLabel.text = _game.Hearts.Hearts.ToString();
             if (xpLabel != null) xpLabel.text = _game.Xp.Total.ToString();
         }
 

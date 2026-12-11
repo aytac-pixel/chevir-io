@@ -85,12 +85,7 @@ namespace Cevir.Core.Game
         {
             if (_unlimitedHearts == on) return;
             _unlimitedHearts = on;
-            if (Hearts != null)
-            {
-                if (on) Hearts.RefillAll();
-                Hearts.NotifyChanged();
-            }
-
+            if (on && Hearts != null) Hearts.RefillAll();
             NotifyProfileChanged();
         }
         public StreakSystem Streak { get; private set; }

@@ -44,15 +44,6 @@ namespace Cevir.Core.Gamification
 
         public bool IsUnlimited => UnlimitedSource != null && UnlimitedSource();
 
-        /// <summary>What the heart counters show: the number, or ∞ for unlimited hearts.</summary>
-        public string DisplayText => IsUnlimited ? "\u221E" : _get().ToString();
-
-        /// <summary>Tells the screens to redraw the counters (e.g. after unlimited hearts were switched).</summary>
-        public void NotifyChanged()
-        {
-            if (HeartsChanged != null) HeartsChanged(_get());
-        }
-
         public TimeSpan RegenInterval => TimeSpan.FromMinutes(Math.Max(1, _config.heartRegenMinutes));
         public bool RetryCameraSignInPlace => _config.retryCameraSignInPlace;
 
