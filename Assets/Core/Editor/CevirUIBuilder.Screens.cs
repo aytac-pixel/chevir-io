@@ -718,13 +718,19 @@ namespace Cevir.Core.Editor
             TMP_InputField name = InputField(card.transform, "Name", "Name and surname", "Ad və soyad");
             name.characterLimit = 40;
             TextMeshProUGUI nameSignLabel;
-            Button nameSign = MakeButton(card.transform, "NameSignButton", "Ləqəbin / ən tanınan xüsusiyyətin: seç", UIPalette.Surface,
-                UIPalette.TextSecondary, 110f, out nameSignLabel);
-            nameSignLabel.fontSize = 32f;
-            TextMeshProUGUI nameSignHint = Label(card.transform, "NameSignHint",
-                "In sign language we also call each other by a nickname or best-known feature, e.g. glasses, a beard, a smile.",
-                "İşarə dilində bir-birimizi addan əlavə, ləqəb və ya ən tanınan xüsusiyyətlə də çağırırıq: məs. eynək, saqqal, gülümsəmək.", 28f, UIPalette.TextSecondary,
-                TextAlignmentOptions.TopLeft, false);
+            // Nickname picker: looks like the text fields around it (same box, height, text size, left-aligned hint).
+            Button nameSign = MakeButton(card.transform, "NameSignButton", "Ləqəbin: seç", UIPalette.Surface,
+                UIPalette.TextMuted, 120f, out nameSignLabel);
+            Image nameSignBox = (Image)nameSign.targetGraphic;
+            nameSignBox.sprite = Panel(36);
+            nameSignBox.type = Image.Type.Sliced;
+            nameSignBox.pixelsPerUnitMultiplier = 1f;
+            Shadow nameSignShadow = nameSign.GetComponent<Shadow>();
+            if (nameSignShadow != null) Object.DestroyImmediate(nameSignShadow);
+            nameSignLabel.fontSize = 40f;
+            nameSignLabel.fontStyle = FontStyles.Normal;
+            nameSignLabel.alignment = TextAlignmentOptions.MidlineLeft;
+            Stretch(nameSignLabel.rectTransform, 32f, 32f, 14f, 14f);
             TMP_InputField email = InputField(card.transform, "Email", "E-mail", "E-poçt");
             TMP_InputField phone = InputField(card.transform, "Phone", "Phone number (optional)", "Telefon nömrəsi (istəyə bağlı)");
             TMP_InputField code = InputField(card.transform, "Code", "6-digit code from the e-mail", "E-poçta gələn 6 rəqəmli kod");
@@ -748,7 +754,6 @@ namespace Cevir.Core.Editor
             Set(ui, "nameField", name);
             Set(ui, "nameSignButton", nameSign);
             Set(ui, "nameSignLabel", nameSignLabel);
-            Set(ui, "nameSignHint", nameSignHint);
             Set(ui, "emailField", email);
             Set(ui, "phoneField", phone);
             Set(ui, "passwordField", password);

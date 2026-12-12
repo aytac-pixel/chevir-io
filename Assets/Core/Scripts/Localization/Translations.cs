@@ -177,6 +177,7 @@ namespace Cevir.Core.Localization
             new[] { "Yeni şifrə", "New password", "Новый пароль" },
             new[] { "Ləqəbin: ", "Your nickname: ", "Твоё прозвище: " },
             new[] { "Ləqəbin / ən tanınan xüsusiyyətin: seç", "Your nickname / best-known feature: choose", "Прозвище / самая заметная черта: выбрать" },
+            new[] { "Ləqəbin: seç", "Your nickname: choose", "Твоё прозвище: выбрать" },
             new[] { "Şifrə", "Password", "Пароль" },
             new[] { "ŞİFRƏNİ YENİLƏ", "UPDATE PASSWORD", "ОБНОВИТЬ ПАРОЛЬ" },
             new[] { "Daxil olmağa qayıt", "Back to sign in", "Вернуться ко входу" },
