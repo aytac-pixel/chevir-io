@@ -59,7 +59,7 @@ namespace Cevir.Core.UI
             {
                 bool visible = i < stories.Count;
                 _cards[i].gameObject.SetActive(visible);
-                if (visible) _cards[i].Bind(stories[i], theme, OnCardTapped);
+                if (visible) _cards[i].Bind(stories[i], theme, OnCardTapped, i + 1);
             }
         }
 

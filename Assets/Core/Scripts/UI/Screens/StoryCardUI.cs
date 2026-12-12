@@ -28,7 +28,8 @@ namespace Cevir.Core.UI
             if (button != null) button.onClick.AddListener(() => { if (_entry != null && _onTap != null) _onTap(_entry); });
         }
 
-        public void Bind(StoryEntry entry, CevirTheme theme, Action<StoryEntry> onTap)
+        /// <param name="position">1-based place in the list, shown on the number tile (Unit 1 has no story, so it differs from Story.Number).</param>
+        public void Bind(StoryEntry entry, CevirTheme theme, Action<StoryEntry> onTap, int position = 0)
         {
             _entry = entry;
             _onTap = onTap;
@@ -58,7 +59,7 @@ namespace Cevir.Core.UI
 
             if (numberLabel != null)
             {
-                numberLabel.text = entry.Story.Number.ToString();
+                numberLabel.text = (position > 0 ? position : entry.Story.Number).ToString();
                 numberLabel.color = locked ? UIPalette.TextSecondary : done ? UIPalette.Green : UIPalette.Primary;
             }
 

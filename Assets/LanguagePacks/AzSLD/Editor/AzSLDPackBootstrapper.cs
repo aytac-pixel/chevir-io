@@ -13,8 +13,8 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
 {
     /// <summary>
     /// Creates the AzSLD pack: the A1 level as 10 units (the home path of the design), its vocabulary as sign
-    /// entries (24 taught letters, numerals and A1 words), the 10 A1 stories (Story 1 complete,
-    /// the rest listed as coming soon) plus the shared registry and gamification config. Safe to re-run:
+    /// entries (24 taught letters, numerals and A1 words), the A1 stories (one per unit
+    /// from Unit 2 on; Unit 1 is letters only and has none) plus the shared registry and gamification config. Safe to re-run:
     /// existing assets and content edits are kept. Word lists are proposals for the content team; every sign's
     /// AzSLD form must be confirmed with native AzSL signers before recording references.
     /// </summary>
@@ -193,9 +193,10 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
         private static readonly int[] Unit1LessonBounds = { 0, 5, 10, 14, 19, 24 };
 
         // Story N closes unit N and uses only signs taught up to that unit (scripts: kurikulum/Hekayeler_A1_ssenari.md).
+        // Unit 1 teaches letters only, so it has no story: the first story closes Unit 2.
         private static readonly string[][] Stories =
         {
-            new[] { "Hello, my name is...", "Salam, mənim adım..." },
+            null,
             new[] { "Good morning", "Sabahınız xeyir" },
             new[] { "Do you know?", "Sən bilirsən?" },
             new[] { "Who is that?", "O kimdir?" },
@@ -211,7 +212,7 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
         // (the learner signs the nickname / best-known feature picked at sign-up).
         private static readonly string[][] StoryScripts =
         {
-            null, // Story 1 is built by FillStory1
+            null, // Unit 1 has no story
             new[]
             {
                 "npc|Sabahınız xeyir! Necəsən?|Good morning! How are you?|Sabahınız xeyir;Necəsən",
@@ -617,8 +618,13 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
         private static List<StoryData> CreateStories(List<UnitData> units, Dictionary<string, SignDefinition> words)
         {
             var stories = new List<StoryData>();
+            // Story 1 (end of Unit 1) was dropped: remove the asset older projects still have.
+            const string droppedStory1 = Root + "/Stories/Story01.asset";
+            if (AssetDatabase.LoadAssetAtPath<StoryData>(droppedStory1) != null) AssetDatabase.DeleteAsset(droppedStory1);
+
             for (int i = 0; i < Stories.Length; i++)
             {
+                if (Stories[i] == null) continue;
                 int number = i + 1;
                 string id = "azsld.a1.story" + number;
                 string en = Stories[i][0], az = Stories[i][1];
@@ -632,12 +638,7 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
                 // Titles follow the unit each story closes; rewritten so older projects pick up the new names.
                 story.EditorSetIdentity(id, en, string.Empty);
                 story.EditorSetTranslation(Loc.Azerbaijani, az, string.Empty);
-                if (number == 1)
-                {
-                    if (NeedsStory1(story)) FillStory1(story, unlock, words);
-                    else if (story.UnlockUnit == null) story.EditorSetUnlock(number, unlock);
-                }
-                else if (i < StoryScripts.Length && StoryScripts[i] != null) FillScriptedStory(story, number, unlock, StoryScripts[i], words);
+                if (i < StoryScripts.Length && StoryScripts[i] != null) FillScriptedStory(story, number, unlock, StoryScripts[i], words);
                 else if (story.UnlockUnit == null) story.EditorSetUnlock(number, unlock);
 
                 // Every story has its own pixel-art scene (Assets/Core/Sprites/Story/story_bg_NN.png).
@@ -649,74 +650,6 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
             }
 
             return stories;
-        }
-
-        /// <summary>Story 1 is (re)built when empty or still in an older form that spelled the name letter by letter.</summary>
-        private static bool NeedsStory1(StoryData story)
-        {
-            if (story.Beats.Count == 0) return true;
-            foreach (StoryBeat beat in story.Beats)
-            {
-                if (beat.type == StoryBeatType.LearnerFingerspellName) return true;
-            }
-
-            return false;
-        }
-
-        /// <summary>
-        /// Story 1 "Hello, my name is..." (end of Unit 1): on a street, Aysel walks up, greets the learner, explains that
-        /// in sign language people are also called by a nickname or best-known feature and asks for the learner's; the learner signs
-        /// the word picked at sign-up (a dictionary sign); Aysel answers "Nice to meet you!".
-        /// The NPC's sign sequence is a gloss proposal and must be checked by AzSLD signers.
-        /// </summary>
-        private static void FillStory1(StoryData story, UnitData unlock, Dictionary<string, SignDefinition> words)
-        {
-            var npc = new StoryCharacter
-            {
-                displayName = new LocalizedString("Aysel", "Aysel"),
-                idle = LoadSprite("npc_idle"),
-                talking = LoadSprite("npc_talk"),
-                wave = LoadSprite("npc_wave_idle"),
-                waveTalking = LoadSprite("npc_wave")
-            };
-
-            var beats = new List<StoryBeat>
-            {
-                new StoryBeat
-                {
-                    type = StoryBeatType.NpcLine,
-                    approach = true,
-                    pose = NpcPose.Wave,
-                    text = new LocalizedString("Hello! In sign language we call each other not only by name, but also by a nickname or best-known feature.",
-                        "Salam! İşarə dilində bir-birimizi adımızdan əlavə, ləqəb və ya ən tanınan xüsusiyyətimizlə də çağırırıq."),
-                    npcSigns = Signs(words, "Salam")
-                },
-                new StoryBeat
-                {
-                    type = StoryBeatType.NpcLine,
-                    pose = NpcPose.Idle,
-                    text = new LocalizedString("What is your nickname / best-known feature?", "Sənin ləqəbin / ən tanınan xüsusiyyətin nədir?"),
-                    // Record "story1_name_az/en.wav" with this question to give the line a voice.
-                    voice = new LocalizedAudio { en = LoadAudio("story1_name_en"), az = LoadAudio("story1_name_az") },
-                    // Until a «Sənin ləqəbin nədir?» clip exists, the NPC signs the closest lesson sentence.
-                    npcSigns = Signs(words, "Sənin adın nədir?")
-                },
-                new StoryBeat
-                {
-                    type = StoryBeatType.LearnerNameSign,
-                    text = new LocalizedString("Sign \"{namesign}\"", "«{namesign}» işarəsini göstər")
-                },
-                new StoryBeat
-                {
-                    type = StoryBeatType.NpcLine,
-                    pose = NpcPose.Wave,
-                    text = new LocalizedString("Nice to meet you, {name}!", "Tanış olduğuma şadam, {name}!"),
-                    voice = new LocalizedAudio { en = LoadAudio("story1_nice_en"), az = LoadAudio("story1_nice_az") },
-                    npcSigns = Signs(words, "Tanış olduğuma şadam")
-                }
-            };
-
-            story.EditorSetContent(1, unlock, 20, LoadSprite("story_bg_01"), LoadSprite("pov_hands_bag"), npc, beats);
         }
 
         /// <summary>Builds a story from a beat script (see <see cref="StoryScripts"/>): Aysel on the street, as in Story 1.</summary>

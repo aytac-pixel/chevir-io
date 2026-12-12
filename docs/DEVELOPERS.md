@@ -78,7 +78,7 @@ Sprites in `Assets/Core/Sprites` are imported as UI sprites automatically; a `__
 
 Copy files into `Assets/LanguagePacks/AzSLD/Media/` using the checklist layout (`A1/U01_Elifba/herf_a.png`) and run **Chevir > AzSLD > Import Media** (setup runs it too). `SignMediaImporter` (Core/Editor) matches file names to signs through the pack's `AzSLDLanguagePack.MediaSlug`: `<slug>.png/.jpg` → thumbnail, `<slug>.mp4` → reference clip, `<slug>_yavas.mp4` → slow clip. Pictures import as sprites, videos are transcoded to H.264 without audio. Lessons show the video when there is one and the picture otherwise. Media spec: 720×960 portrait, videos 2–5 s silent, pictures under 300 KB.
 
-Unit 1 is letters only (A–Ə, F–I, İ–M, N–S, Ş–Z, then practice); facial expressions and fingerspelled words were removed on 2026-11-13. Re-running setup on an older project rewrites Unit 1 and Story 1 and deletes the old facial-expression signs.
+Unit 1 is letters only (A–Ə, F–I, İ–M, N–S, Ş–Z, then practice); facial expressions and fingerspelled words were removed on 2026-11-13. Re-running setup on an older project rewrites Unit 1 and deletes the old facial-expression signs. Unit 1 has no story (2026-12-12): the first story closes Unit 2, and setup deletes an old `Story01.asset`.
 
 
 ## Reference data pipeline
