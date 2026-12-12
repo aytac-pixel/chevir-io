@@ -2,6 +2,18 @@
 
 Bu qovluq tam Unity layihəsidir. Aşağıdakı addımlarla Android telefonda (və ya iPhone-da) işləyən tətbiq alırsan.
 
+## 0. Yeni kompüterdə başlamaq
+
+Hər şey bu GitHub repozitoriyasındadır: kod, dərs videoları və şəkilləri, verilənlər bazası sxemi, dizayn materialları (`layihe/` qovluğu).
+
+1. **Git** quraşdır (git-scm.com) və layihəni endir:
+   `git clone https://github.com/aytac-pixel/chevir-io.git`
+   Git istəmirsənsə: repozitoriya səhifəsində **Code > Download ZIP**, sonra arxivi aç.
+2. Aşağıdakı 1–3-cü addımları et (Unity, MediaPipe plagini, **Qur**).
+3. Dəyişiklikləri geri göndərmək üçün GitHub hesabına daxil ol (`git push` ilk dəfə giriş istəyəcək) və ya GitHub Desktop istifadə et.
+
+`Library/`, `Builds/` və `.meta` faylları git-də saxlanmır, Unity onları ilk açılışda özü yaradır (bir neçə dəqiqə çəkir).
+
 ## 1. Lazım olanlar (bir dəfəlik)
 
 - **Unity Hub** və **Unity 2022.3 LTS** (layihə 2022.3.45f1-də açılır, istənilən 2022.3 versiyası olar).
