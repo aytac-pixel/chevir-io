@@ -121,6 +121,8 @@ namespace Cevir.Core.UI
             SetFar();
             _shown = null;
             ShowSprite(Resolve(), 0f);
+            // Without art (the story asset still points at deleted sprites) hide the image instead of a white box.
+            body.enabled = body.sprite != null;
         }
 
         public void SetFar()
@@ -324,6 +326,7 @@ namespace Cevir.Core.UI
             }
 
             _shown = sprite;
+            body.enabled = true;
             if (duration <= 0f || _fade == null || !isActiveAndEnabled)
             {
                 body.sprite = sprite;
