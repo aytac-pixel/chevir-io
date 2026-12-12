@@ -81,7 +81,10 @@ namespace Cevir.Core.UI
             _hiddenGroup.alpha = 0f;
 
             yield return new WaitForEndOfFrame();
-            Texture2D shot = ScreenCapture.CaptureScreenshotAsTexture();
+            // Read the finished frame straight from the screen (the ScreenCapture module is not in this project).
+            var shot = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
+            shot.ReadPixels(new Rect(0f, 0f, Screen.width, Screen.height), 0, 0, false);
+            shot.Apply(false);
             Unhide();
             if (shot == null) yield break;
 
