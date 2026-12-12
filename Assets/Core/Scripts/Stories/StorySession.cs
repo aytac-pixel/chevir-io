@@ -170,6 +170,13 @@ namespace Cevir.Core.Stories
             return text.Replace("{name}", string.IsNullOrEmpty(FirstName) ? Loc.Pick("friend", "dost") : FirstName);
         }
 
+        /// <summary>A character name with {name} filled in: the story's speaker carries the learner's registered name.</summary>
+        public string FormatName(LocalizedString name)
+        {
+            string text = name.Get() ?? string.Empty;
+            return text.Replace("{name}", string.IsNullOrEmpty(FirstName) ? Loc.Pick("friend", "dost") : FirstName);
+        }
+
         public void NpcLineFinished()
         {
             if (Phase != StoryPhase.NpcSpeaking) return;

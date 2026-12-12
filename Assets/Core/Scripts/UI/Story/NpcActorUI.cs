@@ -7,7 +7,8 @@ namespace Cevir.Core.UI
 {
     /// <summary>
     /// The 2D story character in the first-person scene: walks up from the distance (grows and lowers toward the
-    /// camera with a step bob), breathes while idle, waves, and flaps the mouth sprite while talking.
+    /// camera with a step bob), breathes and blinks while idle, swings the waving hand between two angles, and flaps
+    /// the mouth sprite while talking.
     /// </summary>
     public sealed class NpcActorUI : MonoBehaviour
     {
@@ -15,6 +16,8 @@ namespace Cevir.Core.UI
         [SerializeField] private float farScale = 0.42f;
         [SerializeField] private float farLift = 300f;
         [SerializeField] private float mouthRate = 7f;
+        [SerializeField] private float waveRate = 2.6f;
+        [SerializeField] private float blinkSeconds = 0.13f;
 
         private StoryCharacter _character;
         private NpcPose _pose;
@@ -22,6 +25,7 @@ namespace Cevir.Core.UI
         private Vector2 _home;
         private bool _homeSet;
         private bool _walking;
+        private float _nextBlink;
 
         private RectTransform Rt => (RectTransform)transform;
 
@@ -91,7 +95,10 @@ namespace Cevir.Core.UI
         {
             if (_character == null || body == null) return;
             bool mouthOpen = _talking && Mathf.Repeat(Time.time * mouthRate, 1f) < 0.5f;
-            ApplySprite(mouthOpen);
+            if (_nextBlink <= 0f) _nextBlink = Time.time + Random.Range(2.2f, 4.5f);
+            bool blink = Time.time >= _nextBlink;
+            if (Time.time >= _nextBlink + blinkSeconds) _nextBlink = Time.time + Random.Range(2.2f, 4.5f);
+            ApplySprite(mouthOpen, blink);
 
             if (!_walking)
             {
@@ -101,12 +108,18 @@ namespace Cevir.Core.UI
             }
         }
 
-        private void ApplySprite(bool mouthOpen)
+        private void ApplySprite(bool mouthOpen, bool blink = false)
         {
             if (_character == null || body == null) return;
             Sprite sprite;
-            if (_pose == NpcPose.Wave) sprite = mouthOpen && _character.waveTalking != null ? _character.waveTalking : _character.wave;
-            else sprite = mouthOpen && _character.talking != null ? _character.talking : _character.idle;
+            if (_pose == NpcPose.Wave)
+            {
+                bool other = _character.wave2 != null && Mathf.Repeat(Time.time * waveRate, 1f) < 0.5f;
+                if (other) sprite = mouthOpen && _character.wave2Talking != null ? _character.wave2Talking : _character.wave2;
+                else sprite = mouthOpen && _character.waveTalking != null ? _character.waveTalking : _character.wave;
+            }
+            else if (mouthOpen && _character.talking != null) sprite = _character.talking;
+            else sprite = blink && !_talking && _character.blink != null ? _character.blink : _character.idle;
             if (sprite == null) sprite = _character.idle;
             if (body.sprite != sprite) body.sprite = sprite;
         }

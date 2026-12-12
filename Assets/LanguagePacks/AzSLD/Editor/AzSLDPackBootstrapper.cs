@@ -215,8 +215,10 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
             null, // Unit 1 has no story
             new[]
             {
+                // Morning greeting: the learner answers "good morning" and "I'm fine", then says goodbye.
                 "npc|Sabahınız xeyir! Necəsən?|Good morning! How are you?|Sabahınız xeyir;Necəsən",
-                "you|«Yaxşı» işarəsini göstər|Sign \"fine\"|Yaxşı",
+                "you|«Sabahınız xeyir» işarəsini göstər|Sign \"good morning\"|Sabahınız xeyir",
+                "you|«Yaxşıyam» de: «Yaxşı» işarəsini göstər|Say \"I'm fine\": sign \"fine\"|Yaxşı",
                 "npc|Sağ ol! Görüşərik!|Thank you! See you!|Sağ ol;Görüşərik",
                 "you|«Görüşərik» işarəsini göstər|Sign \"see you\"|Görüşərik"
             },
@@ -686,11 +688,14 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
 
             var npc = new StoryCharacter
             {
-                displayName = new LocalizedString("Aysel", "Aysel"),
+                displayName = new LocalizedString("{name}", "{name}", "{name}"),
                 idle = LoadSprite("npc_idle"),
                 talking = LoadSprite("npc_talk"),
                 wave = LoadSprite("npc_wave_idle"),
-                waveTalking = LoadSprite("npc_wave")
+                waveTalking = LoadSprite("npc_wave"),
+                blink = LoadSprite("npc_blink"),
+                wave2 = LoadSprite("npc_wave2_idle"),
+                wave2Talking = LoadSprite("npc_wave2")
             };
             story.EditorSetContent(number, unlock, 20, LoadSprite("story_bg_01"), LoadSprite("pov_hands_bag"), npc, beats);
         }

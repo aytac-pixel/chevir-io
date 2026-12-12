@@ -85,6 +85,14 @@ namespace Cevir.Core.Stories
         public Sprite talking;
         public Sprite wave;
         public Sprite waveTalking;
+
+        /// <summary>Optional: eyes closed (idle pose), shown for a moment every few seconds.</summary>
+        public Sprite blink;
+
+        /// <summary>Optional: the waving hand at its other angle; the wave swings between the two.</summary>
+        public Sprite wave2;
+
+        public Sprite wave2Talking;
     }
 
     /// <summary>

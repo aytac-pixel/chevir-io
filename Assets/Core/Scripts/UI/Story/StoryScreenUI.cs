@@ -77,6 +77,7 @@ namespace Cevir.Core.UI
         private GameManager _game;
         private StorySession _session;
         private int _shownBeat = -1;
+        private int _demoBeat = -1;
         private bool _busy;
         private bool _hudOpen;
         private bool _attempting;
@@ -119,6 +120,7 @@ namespace Cevir.Core.UI
             _session = session;
             _session.PhaseChanged += OnPhaseChanged;
             _shownBeat = -1;
+            _demoBeat = -1;
             _busy = false;
             _finished = false;
             _hudOpen = false;
@@ -178,6 +180,7 @@ namespace Cevir.Core.UI
                     if (_hudOpen) SetHud(false, false);
                     SetContinue(false);
                     SetActive(respondButton, true);
+                    ShowHowToSign();
                     break;
 
                 case StoryPhase.Responding:
@@ -189,6 +192,20 @@ namespace Cevir.Core.UI
                     if (!_finished) Finish();
                     break;
             }
+        }
+
+        /// <summary>
+        /// On the learner's turn the picture-in-picture loops the sign they have to make, so they can copy it
+        /// before and while the camera is open.
+        /// </summary>
+        private void ShowHowToSign()
+        {
+            if (signPanel == null || _session == null) return;
+            StoryBeat beat = _session.CurrentBeat;
+            if (beat == null || _demoBeat == _session.BeatIndex) return;
+            _demoBeat = _session.BeatIndex;
+            if (beat.type == StoryBeatType.LearnerSign && beat.expectedSign != null) signPanel.Play(new[] { beat.expectedSign });
+            else if (beat.type == StoryBeatType.LearnerNameSign && _session.NameSignTarget != null) signPanel.Play(new[] { _session.NameSignTarget });
         }
 
         // ------------------------------------------------------------------ NPC lines
@@ -212,7 +229,7 @@ namespace Cevir.Core.UI
                 npc.SetTalking(true);
             }
 
-            string speaker = _session.Story.Npc != null ? _session.Story.Npc.displayName.Get() : string.Empty;
+            string speaker = _session.Story.Npc != null ? _session.FormatName(_session.Story.Npc.displayName) : string.Empty;
             AudioClip clip = beat.voice.Get();
             if (bubble != null) bubble.Show(speaker, _session.FormatText(beat), clip != null);
             PlayVoice(clip);
@@ -326,7 +343,7 @@ namespace Cevir.Core.UI
             }
 
             SetLabel(nameCardTitle, "What's your name?", "Adın nədir?");
-            SetLabel(nameCardBody, "So Aysel knows what to call you.", "Aysel səni necə çağıracağını bilsin.");
+            SetLabel(nameCardBody, "So the story can call you by name.", "Hekayədə səni adınla çağıraq.");
             if (lastNameField != null)
             {
                 lastNameField.text = _session.LastName;
