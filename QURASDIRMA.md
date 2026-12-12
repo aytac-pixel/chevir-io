@@ -36,7 +36,7 @@ El və üz modelləri (`hand_landmarker`, `face_landmarker`) layihəyə artıq d
 1. Unity Hub > **Add** > bu qovluğu seç və aç (ilk açılış bir neçə dəqiqə çəkir).
 2. Menyuda **Chevir > Setup > 1. Configure Mobile Project (one click)**.
    - TextMeshPro resursları idxal olunarsa, eyni menyunu bir dəfə də bas.
-   - Bu addım AzSLD dil paketini (A1 səviyyəsi, 10 bölmə, 10 hekayə), Nunito şriftini (Azərbaycan hərfləri və kiril daxil), əsas səhnəni (`Assets/Scenes/Main.unity`), dörd əsas ekranı (Dərs, Hekayə, Liqa, Profil), giriş/qeydiyyat ekranını, dərs və hekayə ekranlarını, Android/iOS ayarlarını (portret, kamera və internet icazəsi, loqodan tətbiq ikonu, `com.chevirapp.cevir`) hazırlayır.
+   - Bu addım AzSLD dil paketini (A1 səviyyəsi, 10 bölmə, 10 hekayə), Tektur şriftini (Azərbaycan hərfləri və kiril daxil), əsas səhnəni (`Assets/Scenes/Main.unity`), dörd əsas ekranı (Dərs, Hekayə, Liqa, Profil), giriş/qeydiyyat ekranını, dərs və hekayə ekranlarını, Android/iOS ayarlarını (portret, kamera və internet icazəsi, loqodan tətbiq ikonu, `com.chevirapp.cevir`) hazırlayır.
    - Səhnə, ekranlar və arxa fonlar bu addımda yaranır (git-də saxlanmır). Ona görə layihəni ilk dəfə açanda ekran boşdur; Unity özü də "Əsas səhnə hələ qurulmayıb" deyib **Qur** təklif edir.
    - Sonrakı açılışlarda səhnə boş görünərsə: **Chevir > Open Main Scene**.
    - Səma arxa fonu (saata və havaya görə), mətnlər və dərs siyahısı yalnız **Play** basanda dolur, Scene pəncərəsində yarımçıq görünməsi normaldır.

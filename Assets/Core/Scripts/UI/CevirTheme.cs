@@ -18,6 +18,10 @@ namespace Cevir.Core.UI
         public Sprite tileGradient;
         public Sprite tileActiveGradient;
         public Sprite buttonGradient;
+        [Tooltip("Thin light border: unselected chips, tabs and cards.")]
+        public Sprite panelSoft;
+        [Tooltip("One flat colour up to the edge: tinted blue it gives a blue border (selected and accent panels).")]
+        public Sprite panelAccent;
 
         [Header("Icons")]
         public Sprite iconBook;

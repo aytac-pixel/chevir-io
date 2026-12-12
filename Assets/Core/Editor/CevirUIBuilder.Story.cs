@@ -352,7 +352,7 @@ namespace Cevir.Core.Editor
             tileBg.pixelsPerUnitMultiplier = 1f;
             tileBg.raycastTarget = false;
             Image tileLine = Img(tileRt, "Outline", Sprite("UI", "outline_r36"), UIPalette.GlassBorder, true);
-            tileLine.pixelsPerUnitMultiplier = 1.5f; // thinner corners on small tiles
+            tileLine.pixelsPerUnitMultiplier = 1f; // pixel corners: one sprite pixel = one canvas unit
             Stretch(tileLine.rectTransform);
             TextMeshProUGUI tileLabel = Text(tileRt, "Letter", "A", 44f, UIPalette.TextPrimary, TextAlignmentOptions.Center, true);
             Stretch(tileLabel.rectTransform);
@@ -375,7 +375,8 @@ namespace Cevir.Core.Editor
         {
             RectTransform root = Rect("NameCard", parent);
             Stretch(root);
-            root.gameObject.AddComponent<Image>().color = new Color(0.04f, 0.16f, 0.32f, 0.45f);
+            root.gameObject.AddComponent<Image>().color = new Color(0.04f, 0.16f, 0.32f, 0f); // blurred scene shows instead
+            root.gameObject.AddComponent<BlurredBackdrop>().Configure(root.gameObject);
 
             Image card = Glass(root, "Card", 48, new Color(1f, 1f, 1f, 0.98f));
             Place(card.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 120f), new Vector2(940f, 0f));

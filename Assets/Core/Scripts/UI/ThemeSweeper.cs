@@ -331,6 +331,7 @@ namespace Cevir.Core.UI
             _fill.Add(UIPalette.AmberLight, Hex(0x463813));
             _fill.Add(UIPalette.DemoteRow, Hex(0x3C1E26));
             _fill.Add(UIPalette.Ink, Hex(0x2C3E66)); // divider lines stay visible on navy
+            _fill.Add(UIPalette.Edge, Hex(0x33476F));
 
             _panel = new Table();
             _panel.Add(Color.white, PanelTint(0x172239));
@@ -348,6 +349,7 @@ namespace Cevir.Core.UI
 
             _outline = new Table();
             _outline.Add(UIPalette.Ink, Hex(0x4A68A8));
+            _outline.Add(UIPalette.Edge, Hex(0x4B69A9));
 
             _appBackground = new Table();
             Color32 bg = Hex(UIPalette.NightBackground);

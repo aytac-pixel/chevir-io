@@ -23,7 +23,7 @@ namespace Cevir.Core.Editor
             bar.sizeDelta = new Vector2(0f, TabBarHeight);
             Image background = bar.gameObject.AddComponent<Image>();
             background.color = Color.white;
-            Image line = Img(bar, "TopLine", null, UIPalette.Ink);
+            Image line = Img(bar, "TopLine", null, UIPalette.Edge);
             Place(line.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(4000f, 6f));
             Layout(line.gameObject).ignoreLayout = true;
 
@@ -102,7 +102,8 @@ namespace Cevir.Core.Editor
             Button backdrop = Rect("Backdrop", root).gameObject.AddComponent<Button>();
             Stretch((RectTransform)backdrop.transform);
             Image dim = backdrop.gameObject.AddComponent<Image>();
-            dim.color = new Color(0.07f, 0.13f, 0.24f, 0.45f);
+            dim.color = new Color(0.07f, 0.13f, 0.24f, 0f); // the blurred screen below shows instead of a grey dim
+            backdrop.gameObject.AddComponent<BlurredBackdrop>().Configure(root.gameObject);
             backdrop.targetGraphic = dim;
             backdrop.transition = Selectable.Transition.None;
 
@@ -298,8 +299,8 @@ namespace Cevir.Core.Editor
             Image rim = Img(rt, "Rim", theme.panel, new Color(1f, 1f, 1f, 0f), true);
             Place(rim.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(164f, 164f));
 
-            // Hard shadow: a dark square offset down and to the right of the tile.
-            Image edge = Img(rt, "Edge", theme.panel, UIPalette.Ink, true);
+            // Hard shadow: a grey square offset down and to the right of the tile.
+            Image edge = Img(rt, "Edge", theme.panelAccent != null ? theme.panelAccent : theme.panel, UIPalette.ShadowSoft, true);
             Place(edge.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(10f, -10f), new Vector2(164f, 164f));
             Image face = Img(rt, "Face", theme.tileGradient, Color.white, false);
             face.preserveAspect = false;
@@ -683,8 +684,14 @@ namespace Cevir.Core.Editor
             Image logo = Img(content, "Logo", Sprite("Brand", "cevir_logo"), Color.white);
             Layout(logo.gameObject, preferredWidth: 300f, preferredHeight: 300f);
             logo.GetComponent<LayoutElement>().flexibleWidth = 0f;
-            TextMeshProUGUI brand = Text(content, "Brand", "Chevir I/O", 96f, UIPalette.PrimaryDark, TextAlignmentOptions.Center, true);
-            Layout(brand.gameObject, preferredHeight: 120f);
+            // App name in the accent blue with a hard grey pixel shadow (a second copy of the text, offset).
+            RectTransform brandBox = Rect("Brand", content);
+            Layout(brandBox.gameObject, preferredHeight: 120f);
+            TextMeshProUGUI brandShadow = Text(brandBox, "Shadow", "Chevir I/O", 96f, UIPalette.ShadowSoft, TextAlignmentOptions.Center, true);
+            Stretch(brandShadow.rectTransform);
+            brandShadow.rectTransform.anchoredPosition = UIPalette.ShadowOffset;
+            TextMeshProUGUI brand = Text(brandBox, "Name", "Chevir I/O", 96f, UIPalette.Primary, TextAlignmentOptions.Center, true);
+            Stretch(brand.rectTransform);
             TextMeshProUGUI tagline = Label(content, "Tagline", "Learn Azerbaijani Sign Language", "Azərbaycan İşarə Dilini öyrən", 36f,
                 UIPalette.TextSecondary, TextAlignmentOptions.Center, false);
             Layout(tagline.gameObject, preferredHeight: 60f);
@@ -711,13 +718,19 @@ namespace Cevir.Core.Editor
             TMP_InputField name = InputField(card.transform, "Name", "Name and surname", "Ad və soyad");
             name.characterLimit = 40;
             TextMeshProUGUI nameSignLabel;
-            Button nameSign = MakeButton(card.transform, "NameSignButton", "Ləqəbin / ən tanınan xüsusiyyətin: seç", UIPalette.Surface,
-                UIPalette.TextSecondary, 110f, out nameSignLabel);
-            nameSignLabel.fontSize = 32f;
-            TextMeshProUGUI nameSignHint = Label(card.transform, "NameSignHint",
-                "In sign language we also call each other by a nickname or best-known feature, e.g. glasses, a beard, a smile.",
-                "İşarə dilində bir-birimizi addan əlavə, ləqəb və ya ən tanınan xüsusiyyətlə də çağırırıq: məs. eynək, saqqal, gülümsəmək.", 28f, UIPalette.TextSecondary,
-                TextAlignmentOptions.TopLeft, false);
+            // Nickname picker: looks like the text fields around it (same box, height, text size, left-aligned hint).
+            Button nameSign = MakeButton(card.transform, "NameSignButton", "Ləqəbin: seç", UIPalette.Surface,
+                UIPalette.TextMuted, 120f, out nameSignLabel);
+            Image nameSignBox = (Image)nameSign.targetGraphic;
+            nameSignBox.sprite = Panel(36);
+            nameSignBox.type = Image.Type.Sliced;
+            nameSignBox.pixelsPerUnitMultiplier = 1f;
+            Shadow nameSignShadow = nameSign.GetComponent<Shadow>();
+            if (nameSignShadow != null) Object.DestroyImmediate(nameSignShadow);
+            nameSignLabel.fontSize = 40f;
+            nameSignLabel.fontStyle = FontStyles.Normal;
+            nameSignLabel.alignment = TextAlignmentOptions.MidlineLeft;
+            Stretch(nameSignLabel.rectTransform, 32f, 32f, 14f, 14f);
             TMP_InputField email = InputField(card.transform, "Email", "E-mail", "E-poçt");
             TMP_InputField phone = InputField(card.transform, "Phone", "Phone number (optional)", "Telefon nömrəsi (istəyə bağlı)");
             TMP_InputField code = InputField(card.transform, "Code", "6-digit code from the e-mail", "E-poçta gələn 6 rəqəmli kod");
@@ -741,7 +754,6 @@ namespace Cevir.Core.Editor
             Set(ui, "nameField", name);
             Set(ui, "nameSignButton", nameSign);
             Set(ui, "nameSignLabel", nameSignLabel);
-            Set(ui, "nameSignHint", nameSignHint);
             Set(ui, "emailField", email);
             Set(ui, "phoneField", phone);
             Set(ui, "passwordField", password);

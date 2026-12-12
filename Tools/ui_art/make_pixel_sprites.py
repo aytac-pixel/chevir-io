@@ -1,7 +1,7 @@
 """Generates the pixel-style UI sprites in Assets/Core/Sprites (UI and Icons).
 
-Square panels with a hard dark border, flat blue fills, stair-stepped circles and icons snapped to a
-32 x 32 pixel grid. Run from the repository root:  python3 Tools/ui_art/make_pixel_sprites.py
+Panels with a dark grey border and stair-stepped (pixel) corners, flat blue fills with a blue edge, a thin light
+"soft" panel for unselected chips and cards, stair-stepped circles and icons snapped to a 32 x 32 pixel grid. Run from the repository root:  python3 Tools/ui_art/make_pixel_sprites.py
 A "__b<N>" suffix in a file name is the 9-slice border Unity uses (see CevirSpriteImportRules).
 Icons are pixelated from the files already there, so run it once on fresh Lucide icons only.
 """
@@ -9,18 +9,23 @@ import glob
 import os
 import sys
 
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = os.path.join("Assets", "Core", "Sprites")
 UI = os.path.join(ROOT, "UI")
 ICONS = os.path.join(ROOT, "Icons")
 
-INK = (10, 25, 49, 255)        # #0A1931 borders and shadows
-BLUE = (0, 67, 230, 255)       # #0043E6 buttons, selected tab, active tiles
+INK = (10, 25, 49, 255)        # #0A1931 hard shadow squares
+EDGE = (69, 78, 94, 255)       # #454E5E dark grey panel border
+SOFT = (180, 195, 218, 255)    # #B4C3DA thin border of unselected chips and cards
+BLUE = (0, 67, 230, 255)       # #0043E6 buttons, selected tab, active tiles (border in the same blue)
 WHITE = (255, 255, 255, 255)
+NIGHT_FILL = (107, 107, 107, 255)  # grey fill of the night panels (ThemeSweeper.NightPanelGrey)
 BACKGROUND = (240, 246, 255)   # #F0F6FF app background
 CLEAR = (0, 0, 0, 0)
 BORDER = 6                     # border thickness in sprite pixels (1 sprite pixel = 1 canvas unit)
+SOFT_BORDER = 4                # border of the soft panel
+STEP = 6                       # one stair step of the pixel corner; two steps fit the 12-unit 9-slice border
 
 
 def remove(prefix):
@@ -28,17 +33,41 @@ def remove(prefix):
         os.remove(path)
 
 
-def square(size, fill, border=BORDER, edge=INK):
-    image = Image.new("RGBA", (size, size), edge)
-    inner = Image.new("RGBA", (size - 2 * border, size - 2 * border), fill)
-    image.paste(inner, (border, border))
+def corner_mask(size, step=STEP):
+    """White where the panel is: a square with two-step stair corners cut away."""
+    mask = Image.new("L", (size, size), 255)
+    for x0, y0, w, h in ((0, 0, step, 2 * step), (0, 0, 2 * step, step)):
+        for cx, cy in ((x0, y0), (size - x0 - w, y0), (x0, size - y0 - h), (size - x0 - w, size - y0 - h)):
+            mask.paste(0, (cx, cy, cx + w, cy + h))
+    return mask
+
+
+def shrink(mask, border):
+    """The mask minus a band of <border> pixels along its edge (the stairs keep their shape inside)."""
+    return mask.filter(ImageFilter.MinFilter(2 * border + 1)) if border > 0 else mask
+
+
+def square(size, fill, border=BORDER, edge=EDGE, step=STEP):
+    outer = corner_mask(size, step)
+    inner = shrink(outer, border)
+    image = Image.new("RGBA", (size, size), CLEAR)
+    image.paste(Image.new("RGBA", (size, size), edge), (0, 0), outer)
+    image.paste(Image.new("RGBA", (size, size), fill), (0, 0), inner)
     return image
 
 
-def outline(size, border=BORDER):
-    image = Image.new("RGBA", (size, size), WHITE)
-    image.paste(Image.new("RGBA", (size - 2 * border, size - 2 * border), CLEAR), (border, border))
+def outline(size, border=BORDER, step=STEP):
+    outer = corner_mask(size, step)
+    ring = Image.new("L", (size, size), 0)
+    ring.paste(outer, (0, 0))
+    ring.paste(0, (0, 0), shrink(outer, border))
+    image = Image.new("RGBA", (size, size), CLEAR)
+    image.paste(Image.new("RGBA", (size, size), WHITE), (0, 0), ring)
     return image
+
+
+def flat(size, fill, step=STEP):
+    return square(size, fill, border=0, edge=fill, step=step)
 
 
 def pixel_circle(grid, scale, fill, border_px=0, edge=INK):
@@ -59,25 +88,31 @@ def save(image, name):
 
 
 def make_ui():
-    for prefix in ("panel_r24", "panel_r36", "panel_r48", "outline_r36", "outline_r48", "pill", "button_gradient",
-                   "navsel_gradient", "shadow_r36", "shadow_r48"):
+    for prefix in ("panel_r24", "panel_r36", "panel_r48", "panel_soft", "panel_accent", "outline_r36", "outline_r48", "pill",
+                   "button_gradient", "navsel_gradient", "shadow_r36", "shadow_r48"):
         remove(prefix + "__")
+        remove(prefix + "_night__")
 
-    save(square(40, WHITE), "panel_r24__b12")
-    save(square(40, WHITE), "panel_r36__b12")
-    save(square(40, WHITE), "panel_r48__b12")
+    # Day panels: white fill, dark grey border. Night twins: white border (ThemeSweeper tints it), grey fill.
+    for name in ("panel_r24", "panel_r36", "panel_r48", "pill"):
+        save(square(40, WHITE), name + "__b12")
+        save(square(40, NIGHT_FILL, edge=WHITE), name + "_night__b12")
+    # Unselected chips and cards: thin light border, so only the selected (blue) one stands out.
+    save(square(40, WHITE, border=SOFT_BORDER, edge=SOFT), "panel_soft__b12")
+    save(square(40, NIGHT_FILL, border=SOFT_BORDER, edge=WHITE), "panel_soft_night__b12")
+    # Accent: one flat colour up to the edge, so a blue tint gives a blue border too.
+    save(flat(40, WHITE), "panel_accent__b12")
     save(outline(40), "outline_r36__b12")
     save(outline(40), "outline_r48__b12")
-    save(square(40, WHITE), "pill__b12")
-    save(square(40, BLUE), "button_gradient__b12")
-    save(square(40, BLUE), "navsel_gradient__b12")
-    save(Image.new("RGBA", (40, 40), INK), "shadow_r36__b12")
-    save(Image.new("RGBA", (40, 40), INK), "shadow_r48__b12")
+    save(flat(40, BLUE), "button_gradient__b12")
+    save(flat(40, BLUE), "navsel_gradient__b12")
+    save(flat(40, INK), "shadow_r36__b12")
+    save(flat(40, INK), "shadow_r48__b12")
 
-    # Simple (stretched) images: border scaled to stay about 6 units at the size they are shown.
-    save(square(300, BLUE, border=12), "tile_gradient")
-    save(square(300, BLUE, border=12), "tile_active_gradient")
-    save(square(960, BLUE, border=6), "profile_header")
+    # Simple (stretched) images: corner steps scaled to stay about 6 units at the size they are shown.
+    save(flat(300, BLUE, step=12), "tile_gradient")
+    save(flat(300, BLUE, step=12), "tile_active_gradient")
+    save(flat(960, BLUE), "profile_header")
     save(Image.new("RGBA", (256, 256), CLEAR), "glow")
     save(pixel_circle(32, 8, WHITE), "circle")
     save(pixel_circle(32, 8, CLEAR, border_px=3, edge=WHITE), "ring")

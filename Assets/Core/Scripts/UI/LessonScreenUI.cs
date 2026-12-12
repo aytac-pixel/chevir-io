@@ -511,7 +511,7 @@ namespace Cevir.Core.UI
                 if (button == null) continue;
                 bool selected = i == _speedIndex;
                 var image = button.targetGraphic as Image;
-                if (image != null) image.color = selected ? UIPalette.Primary : Color.white;
+                if (image != null) UIKit.StyleToggle(image, selected, Color.white);
                 TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>(true);
                 if (label != null)
                 {
