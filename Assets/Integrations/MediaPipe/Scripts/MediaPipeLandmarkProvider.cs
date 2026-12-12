@@ -392,13 +392,11 @@ namespace Cevir.Integrations.MediaPipe
             var processing = new ImageProcessingOptions(rotationDegrees: 0);
             try
             {
-                using (var image = new MpImage(MpImageFormat.Types.Format.Srgba, width, height, width * 4,
-                           _cpuTexture.GetPixelData<byte>(0)))
-                {
-                    _hands.DetectAsync(image, timestamp, processing);
-                    if (_face != null) _face.DetectAsync(image, timestamp, processing);
-                    if (_pose != null) _pose.DetectAsync(image, timestamp, processing);
-                }
+                // DetectAsync moves the image into its packet and disposes it (plugin v0.16+), so every landmarker
+                // gets its own image over the same pixels.
+                _hands.DetectAsync(NewImage(width, height), timestamp, processing);
+                if (_face != null) _face.DetectAsync(NewImage(width, height), timestamp, processing);
+                if (_pose != null) _pose.DetectAsync(NewImage(width, height), timestamp, processing);
             }
             catch (Exception e)
             {
@@ -417,6 +415,11 @@ namespace Cevir.Integrations.MediaPipe
         }
 
         private bool _loggedDetectError;
+
+        private MpImage NewImage(int width, int height)
+        {
+            return new MpImage(MpImageFormat.Types.Format.Srgba, width, height, width * 4, _cpuTexture.GetPixelData<byte>(0));
+        }
 
         /// <summary>
         /// Copies Unity's bottom-up camera pixels into a top-down buffer turned upright (the camera's clockwise

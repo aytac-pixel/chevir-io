@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using Cevir.Core.Audio;
 using Cevir.Core.Game;
 using Cevir.Core.LanguagePacks;
@@ -94,6 +95,8 @@ namespace Cevir.Core.UI
             if (closeCameraButton != null) closeCameraButton.onClick.AddListener(OnCloseCamera);
             if (cantUseCameraButton != null) cantUseCameraButton.onClick.AddListener(OnCantUseCamera);
             if (nameContinueButton != null) nameContinueButton.onClick.AddListener(OnNameEntered);
+            // The tip pill sits above the temporary recognizer status line at the bottom of the camera.
+            if (tipBackground != null) tipBackground.rectTransform.anchoredPosition = new Vector2(0f, 150f);
             if (bubble != null) bubble.ReplayRequested += ReplayVoice;
         }
 
@@ -204,8 +207,27 @@ namespace Cevir.Core.UI
             StoryBeat beat = _session.CurrentBeat;
             if (beat == null || _demoBeat == _session.BeatIndex) return;
             _demoBeat = _session.BeatIndex;
-            if (beat.type == StoryBeatType.LearnerSign && beat.expectedSign != null) signPanel.Play(new[] { beat.expectedSign });
+            if (beat.type == StoryBeatType.LearnerSign) signPanel.Play(AnswerSigns(_session.BeatIndex));
             else if (beat.type == StoryBeatType.LearnerNameSign && _session.NameSignTarget != null) signPanel.Play(new[] { _session.NameSignTarget });
+        }
+
+        /// <summary>
+        /// The whole answer the current sign belongs to: back-to-back learner turns («Sabahınız xeyir» then «Yaxşı»)
+        /// form one reply, so the video plays them one after another with the current one highlighted.
+        /// </summary>
+        private List<SignDefinition> AnswerSigns(int index)
+        {
+            IReadOnlyList<StoryBeat> beats = _session.Story.Beats;
+            int first = index, last = index;
+            while (first > 0 && beats[first - 1].type == StoryBeatType.LearnerSign) first--;
+            while (last + 1 < beats.Count && beats[last + 1].type == StoryBeatType.LearnerSign) last++;
+            var signs = new List<SignDefinition>();
+            for (int i = first; i <= last; i++)
+            {
+                if (beats[i].expectedSign != null) signs.Add(beats[i].expectedSign);
+            }
+
+            return signs;
         }
 
         // ------------------------------------------------------------------ NPC lines
@@ -404,6 +426,14 @@ namespace Cevir.Core.UI
                     landmarkOverlay.Bind(practice.Provider);
                 }
             }
+
+            // Word and name-sign turns: no letter badge (the header already names the sign); the "how to sign" video
+            // moves into the camera's top-left corner instead, and the empty fingerspelling footer is dropped.
+            bool wordTurn = _session.CurrentBeat != null && _session.CurrentBeat.type != StoryBeatType.LearnerFingerspellName;
+            if (letterLabel != null && letterLabel.transform.parent != null) letterLabel.transform.parent.gameObject.SetActive(!wordTurn);
+            if (skipLetterButton != null && skipLetterButton.transform.parent != null)
+                skipLetterButton.transform.parent.gameObject.SetActive(!wordTurn);
+            DockSignPanel(wordTurn);
 
             StartCoroutine(SlideHands(true));
             if (practice == null) return;
@@ -631,9 +661,52 @@ namespace Cevir.Core.UI
             foreground.anchoredPosition = to;
         }
 
+        private RectTransform _pipParent;
+        private int _pipSibling;
+        private Vector2 _pipAnchorMin, _pipAnchorMax, _pipPivot, _pipPosition, _pipSize;
+        private Vector3 _pipScale;
+        private bool _pipDocked;
+
+        /// <summary>Puts the sign video picture-in-picture over the camera (dock) or back in the street scene.</summary>
+        private void DockSignPanel(bool dock)
+        {
+            if (signPanel == null || cameraPreview == null) return;
+            var rt = (RectTransform)signPanel.transform;
+            if (dock && !_pipDocked)
+            {
+                _pipParent = (RectTransform)rt.parent;
+                _pipSibling = rt.GetSiblingIndex();
+                _pipAnchorMin = rt.anchorMin;
+                _pipAnchorMax = rt.anchorMax;
+                _pipPivot = rt.pivot;
+                _pipPosition = rt.anchoredPosition;
+                _pipSize = rt.sizeDelta;
+                _pipScale = rt.localScale;
+                rt.SetParent(cameraPreview.transform, false);
+                rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
+                rt.anchoredPosition = new Vector2(22f, -22f);
+                rt.localScale = Vector3.one * 0.62f;
+                rt.SetAsLastSibling();
+                _pipDocked = true;
+            }
+            else if (!dock && _pipDocked)
+            {
+                rt.SetParent(_pipParent, false);
+                rt.SetSiblingIndex(_pipSibling);
+                rt.anchorMin = _pipAnchorMin;
+                rt.anchorMax = _pipAnchorMax;
+                rt.pivot = _pipPivot;
+                rt.anchoredPosition = _pipPosition;
+                rt.sizeDelta = _pipSize;
+                rt.localScale = _pipScale;
+                _pipDocked = false;
+            }
+        }
+
         private void SetHud(bool open, bool immediate)
         {
             _hudOpen = open;
+            if (!open) DockSignPanel(false);
             if (cameraHud == null) return;
             cameraHud.gameObject.SetActive(open);
             cameraHud.alpha = open ? 1f : 0f;
