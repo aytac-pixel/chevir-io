@@ -43,8 +43,22 @@ def corner_mask(size, step=STEP):
 
 
 def shrink(mask, border):
-    """The mask minus a band of <border> pixels along its edge (the stairs keep their shape inside)."""
-    return mask.filter(ImageFilter.MinFilter(2 * border + 1)) if border > 0 else mask
+    """The mask minus a band of <border> pixels along its edge, measured straight across (not diagonally), so
+    the band is <border> wide everywhere, the stair steps included. Outside the image counts as empty."""
+    if border <= 0:
+        return mask
+    w, h = mask.size
+    inside = [[mask.getpixel((x, y)) > 0 for x in range(w)] for y in range(h)]
+
+    def filled(x, y):
+        return 0 <= x < w and 0 <= y < h and inside[y][x]
+
+    result = Image.new("L", (w, h), 0)
+    for y in range(h):
+        for x in range(w):
+            if all(filled(x + d, y) and filled(x, y + d) for d in range(-border, border + 1)):
+                result.putpixel((x, y), 255)
+    return result
 
 
 def square(size, fill, border=BORDER, edge=EDGE, step=STEP):

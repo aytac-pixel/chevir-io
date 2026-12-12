@@ -27,7 +27,7 @@ namespace Cevir.Setup.Editor
         private const string FontSource = "Assets/Core/Fonts/DejaVuSans.ttf";
         private const string FontAssetPath = "Assets/Core/Fonts/DejaVuSans SDF.asset";
         public const string MainFontSource = "Assets/Core/Fonts/Tektur-Regular.ttf";
-        public const string MainFontAssetPath = "Assets/Core/Fonts/Tektur SDF.asset";
+        public const string MainFontAssetPath = "Assets/Core/Fonts/Tektur Regular SDF.asset";
         private const string BoldFontSource = "Assets/Core/Fonts/Tektur-Bold.ttf";
         private const string BoldFontAssetPath = "Assets/Core/Fonts/Tektur Bold SDF.asset";
 
@@ -96,14 +96,14 @@ namespace Cevir.Setup.Editor
         /// </summary>
         private static void EnsureFontAsset()
         {
-            // The app used Nunito before Tektur; its generated font assets have no source font any more.
-            foreach (string old in new[] { "Assets/Core/Fonts/Nunito SDF.asset", "Assets/Core/Fonts/Nunito ExtraBold SDF.asset" })
+            // Older generated font assets (Nunito, and Tektur SDF made from Tektur Medium) are removed.
+            foreach (string old in new[] { "Assets/Core/Fonts/Nunito SDF.asset", "Assets/Core/Fonts/Nunito ExtraBold SDF.asset", "Assets/Core/Fonts/Tektur SDF.asset" })
             {
                 if (AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(old) != null) AssetDatabase.DeleteAsset(old);
             }
 
             TMP_FontAsset fallback = CreateFontAsset(FontSource, FontAssetPath, "DejaVuSans SDF");
-            TMP_FontAsset main = CreateFontAsset(MainFontSource, MainFontAssetPath, "Tektur SDF", MainSamplingSize, 8, 2048);
+            TMP_FontAsset main = CreateFontAsset(MainFontSource, MainFontAssetPath, "Tektur Regular SDF", MainSamplingSize, 8, 2048);
             if (main == null) return;
             TMP_FontAsset bold = CreateFontAsset(BoldFontSource, BoldFontAssetPath, "Tektur Bold SDF", MainSamplingSize, 8, 2048);
 
@@ -146,15 +146,10 @@ namespace Cevir.Setup.Editor
 
         private static TMP_FontAsset CreateFontAsset(string sourcePath, string assetPath, string assetName, int samplingSize = 90, int padding = 9, int atlasSize = 1024)
         {
-            var font = AssetDatabase.LoadAssetAtPath<Font>(sourcePath);
             var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(assetPath);
-            if (existing != null)
-            {
-                // Rebuilt when the source font changed (Tektur SDF was made from Tektur Medium before).
-                if (font == null || existing.sourceFontFile == null || existing.sourceFontFile == font) return existing;
-                AssetDatabase.DeleteAsset(assetPath);
-            }
+            if (existing != null) return existing;
 
+            var font = AssetDatabase.LoadAssetAtPath<Font>(sourcePath);
             if (font == null)
             {
                 Debug.LogWarning("[Chevir] " + sourcePath + " not found; text falls back to the next font.");

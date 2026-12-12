@@ -141,7 +141,7 @@ namespace Cevir.Core.Editor
 
             // A project font in Assets/Core/Fonts wins: the TMP default (LiberationSans) has no Ə/ə glyph.
             // Tektur (the app's main font) first, then any other font asset there.
-            _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontFolder + "/Tektur SDF.asset");
+            _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontFolder + "/Tektur Regular SDF.asset");
             string[] fonts = _font == null ? AssetDatabase.FindAssets("t:TMP_FontAsset", new[] { FontFolder }) : new string[0];
             foreach (string guid in fonts)
             {
