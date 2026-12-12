@@ -14,9 +14,6 @@ namespace Cevir.Core.Editor
         public const string SpriteRoot = "Assets/Core/Sprites/";
         private static readonly Regex Border = new Regex(@"__b(\d+)", RegexOptions.Compiled);
 
-        // Raised when the rules change, so Unity re-imports the sprites with the new settings.
-        public override uint GetVersion() { return 2; }
-
         private void OnPreprocessTexture()
         {
             if (!assetPath.StartsWith(SpriteRoot)) return;
@@ -38,7 +35,7 @@ namespace Cevir.Core.Editor
             // Pixel art is stored at its real pixel size (a story scene is 216 x 384) and scaled up on screen:
             // point filtering keeps every pixel a sharp square, and the small files stay uncompressed so the
             // palette colours stay exact.
-            if (IsPixelArt(path) || IsPixelPanel(path))
+            if (IsPixelArt(path))
             {
                 importer.filterMode = FilterMode.Point;
                 importer.textureCompression = TextureImporterCompression.Uncompressed;
@@ -49,24 +46,13 @@ namespace Cevir.Core.Editor
             importer.spriteBorder = new Vector4(border, border, border, border);
         }
 
-        /// <summary>
-        /// The UI panels, buttons and tiles have stair-step pixel corners and flat colours. Bilinear filtering and
-        /// compression smear those steps, so they are imported like the pixel art: point filtered and uncompressed.
-        /// </summary>
-        private static bool IsPixelPanel(string path)
-        {
-            if (!path.StartsWith(SpriteRoot + "UI/")) return false;
-            string file = System.IO.Path.GetFileNameWithoutExtension(path);
-            return Border.IsMatch(path) || file.StartsWith("tile_") || file == "profile_header";
-        }
-
         private static bool IsPixelArt(string path)
         {
             return path.StartsWith(SpriteRoot + "Story/") || path.StartsWith(SpriteRoot + "Decor/") || path.StartsWith(SpriteRoot + "Units/") ||
                    path.StartsWith(SpriteRoot + "Home/");
         }
 
-        /// <summary>Re-imports any sprite that was imported before these rules existed, or with older settings.</summary>
+        /// <summary>Re-imports any sprite that was imported before these rules existed (first project open).</summary>
         public static void EnsureAll()
         {
             bool changed = false;
@@ -74,10 +60,7 @@ namespace Cevir.Core.Editor
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var importer = AssetImporter.GetAtPath(path) as TextureImporter;
-                if (importer == null) continue;
-                bool stale = importer.textureType != TextureImporterType.Sprite ||
-                             (IsPixelPanel(path) && importer.filterMode != FilterMode.Point);
-                if (!stale) continue;
+                if (importer == null || importer.textureType == TextureImporterType.Sprite) continue;
                 Apply(importer, path);
                 importer.SaveAndReimport();
                 changed = true;

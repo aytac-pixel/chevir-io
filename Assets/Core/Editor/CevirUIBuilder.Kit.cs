@@ -56,8 +56,6 @@ namespace Cevir.Core.Editor
             theme.tileGradient = Sprite("UI", "tile_gradient");
             theme.tileActiveGradient = Sprite("UI", "tile_active_gradient");
             theme.buttonGradient = Sprite("UI", "button_gradient");
-            theme.panelSoft = Sprite("UI", "panel_soft");
-            theme.panelAccent = Sprite("UI", "panel_accent");
             theme.iconBook = IconSprite("book");
             theme.iconHand = IconSprite("hand");
             theme.iconLock = IconSprite("lock");
@@ -69,7 +67,7 @@ namespace Cevir.Core.Editor
             theme.iconStar = IconSprite("star");
 
             // Night theme: each bordered panel has a "_night" twin (light border, grey fill).
-            string[] panels = { "panel_r24", "panel_r36", "panel_r48", "pill", "panel_soft" };
+            string[] panels = { "panel_r24", "panel_r36", "panel_r48", "pill" };
             theme.daySprites = new Sprite[panels.Length];
             theme.nightSprites = new Sprite[panels.Length];
             for (int i = 0; i < panels.Length; i++)
@@ -167,12 +165,12 @@ namespace Cevir.Core.Editor
             return image;
         }
 
-        /// <summary>Pixel-style shadow: a grey (see-through ink) copy offset down and to the right.</summary>
+        /// <summary>Pixel-style shadow: a solid dark copy offset down and to the right.</summary>
         private static Shadow HardShadow(GameObject go)
         {
             Shadow shadow = go.GetComponent<Shadow>();
             if (shadow == null || shadow is Outline) shadow = go.AddComponent<Shadow>();
-            shadow.effectColor = UIPalette.ShadowSoft;
+            shadow.effectColor = UIPalette.Ink;
             shadow.effectDistance = UIPalette.ShadowOffset;
             shadow.useGraphicAlpha = true;
             return shadow;
@@ -187,22 +185,8 @@ namespace Cevir.Core.Editor
             foreach (Shadow shadow in root.GetComponentsInChildren<Shadow>(true))
             {
                 if (shadow.GetType() != typeof(Shadow)) continue;
-                shadow.effectColor = UIPalette.ShadowSoft;
+                shadow.effectColor = UIPalette.Ink;
                 shadow.effectDistance = UIPalette.ShadowOffset;
-            }
-        }
-
-        /// <summary>
-        /// Every label under <paramref name="root"/> wraps and may shrink to 75% of its size (never below) when its box is
-        /// too small, so longer English / Russian text or a narrow phone never pushes text over a card's edge.
-        /// Input field text is left alone.
-        /// </summary>
-        private static void FitAllText(GameObject root)
-        {
-            foreach (TextMeshProUGUI label in root.GetComponentsInChildren<TextMeshProUGUI>(true))
-            {
-                if (label.enableAutoSizing || label.GetComponentInParent<TMP_InputField>(true) != null) continue;
-                UIKit.FitText(label, label.fontSize);
             }
         }
 

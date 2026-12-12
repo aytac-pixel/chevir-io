@@ -76,7 +76,7 @@ namespace Cevir.Core.UI
             Image bg = row.gameObject.AddComponent<Image>();
             bg.sprite = theme != null ? theme.panel : null;
             bg.type = Image.Type.Sliced;
-            bg.pixelsPerUnitMultiplier = 1f;
+            bg.pixelsPerUnitMultiplier = 1.4f;
             bg.color = UIPalette.Surface;
             Button button = row.gameObject.AddComponent<Button>();
             button.targetGraphic = bg;
