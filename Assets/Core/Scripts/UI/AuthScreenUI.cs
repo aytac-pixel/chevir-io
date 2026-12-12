@@ -163,8 +163,8 @@ namespace Cevir.Core.UI
             if (nameSignButton != null) nameSignButton.gameObject.SetActive(_signUp && !_reset);
             if (nameSignLabel != null)
             {
-                nameSignLabel.text = _nameSign.Length > 0 ? Loc.T("Ləqəbin: ") + NameSignOptions.Display(_nameSign) : Loc.T("Ləqəbin: seç");
-                nameSignLabel.color = _nameSign.Length > 0 ? UIPalette.TextPrimary : UIPalette.TextMuted;
+                nameSignLabel.text = _nameSign.Length > 0 ? Loc.T("Ləqəbin: ") + NameSignOptions.Display(_nameSign) : Loc.T("Ləqəbin / ən tanınan xüsusiyyətin: seç");
+                nameSignLabel.color = _nameSign.Length > 0 ? UIPalette.TextPrimary : UIPalette.TextSecondary;
             }
             if (nameSignHint != null) nameSignHint.gameObject.SetActive(_signUp && !_reset);
             if (codeField != null) codeField.gameObject.SetActive(_reset);

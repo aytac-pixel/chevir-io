@@ -106,9 +106,8 @@ namespace Cevir.Core.UI
             RectTransform panel = UIKit.Rect("Panel", transform);
             UIKit.Stretch(panel);
             Image dim = panel.gameObject.AddComponent<Image>();
-            dim.color = new Color(0f, 0f, 0f, 0f); // the blurred screen below shows instead of a grey dim
+            dim.color = new Color(0f, 0f, 0f, 0.62f);
             dim.raycastTarget = true; // blocks the screen below until the learner answers
-            panel.gameObject.AddComponent<BlurredBackdrop>().Configure(panel.gameObject);
             _panel = panel.gameObject;
 
             RectTransform card = kit.Card(panel, "Dialog", 56, 30f);
@@ -140,7 +139,6 @@ namespace Cevir.Core.UI
             UIKit.Layout(allow.gameObject, flexibleWidth: 1f);
             Button deny = kit.Button(card, "Deny", Loc.T("İCAZƏ VERMƏ"), UIPalette.Surface, UIPalette.TextPrimary, 104f, false, () => Answer(false));
             UIKit.Layout(deny.gameObject, flexibleWidth: 1f);
-            UIKit.StyleToggle(deny.targetGraphic as Image, false, UIPalette.Surface); // light border: the blue one is the choice
         }
     }
 }

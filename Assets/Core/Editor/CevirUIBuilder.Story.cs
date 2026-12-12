@@ -375,8 +375,7 @@ namespace Cevir.Core.Editor
         {
             RectTransform root = Rect("NameCard", parent);
             Stretch(root);
-            root.gameObject.AddComponent<Image>().color = new Color(0.04f, 0.16f, 0.32f, 0f); // blurred scene shows instead
-            root.gameObject.AddComponent<BlurredBackdrop>().Configure(root.gameObject);
+            root.gameObject.AddComponent<Image>().color = new Color(0.04f, 0.16f, 0.32f, 0.45f);
 
             Image card = Glass(root, "Card", 48, new Color(1f, 1f, 1f, 0.98f));
             Place(card.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 120f), new Vector2(940f, 0f));

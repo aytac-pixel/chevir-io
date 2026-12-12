@@ -266,7 +266,7 @@ namespace Cevir.Core.UI
                         Render();
                     });
                     label.enableWordWrapping = true;
-                    UIKit.FitText(label, 32f);
+                    label.fontSize = 32f;
                     var presetImage = preset.targetGraphic as Image;
                     if (presetImage != null && theme != null) { presetImage.sprite = theme.panel; presetImage.pixelsPerUnitMultiplier = 1.4f; }
                     UIKit.Layout(preset.gameObject, flexibleWidth: 1f);
@@ -279,11 +279,7 @@ namespace Cevir.Core.UI
             _startLabel = TimeRow(kit, custom, Loc.T("Başlanğıc"), true);
             _endLabel = TimeRow(kit, custom, Loc.T("Son"), false);
 
-            // Summary in a thin light box; the text wraps (and shrinks a little if needed) inside it.
-            Image summaryBox = kit.Image(content, "SummaryBox", theme != null && theme.panelSoft != null ? theme.panelSoft : null,
-                Color.white, true);
-            UIKit.Column(summaryBox.gameObject, 30, 0f);
-            _summary = kit.Text(summaryBox.transform, "Summary", "", 31f, UIPalette.TextSecondary, TextAlignmentOptions.Left, false);
+            _summary = kit.Text(content, "Summary", "", 31f, UIPalette.TextSecondary, TextAlignmentOptions.Center, false);
             _hint = kit.Text(content, "Hint", "", 30f, UIPalette.Red, TextAlignmentOptions.Center, false);
 
             kit.Button(content, "Save", Loc.T("YADDA SAXLA"), Color.white, Color.white, 128f, true, Save);

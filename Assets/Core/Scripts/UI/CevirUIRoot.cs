@@ -39,10 +39,6 @@ namespace Cevir.Core.UI
             ThemeSweeper sweeper = GetComponent<ThemeSweeper>();
             if (sweeper == null) sweeper = gameObject.AddComponent<ThemeSweeper>();
             sweeper.Configure(theme);
-            if (theme != null) UIKit.ActiveTheme = theme; // chips and tabs swap to the soft / accent panels
-            AccentEdges accents = GetComponent<AccentEdges>();
-            if (accents == null) accents = gameObject.AddComponent<AccentEdges>();
-            accents.Configure(theme);
         }
 
         private void Start()

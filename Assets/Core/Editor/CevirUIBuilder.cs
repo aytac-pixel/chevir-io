@@ -96,7 +96,6 @@ namespace Cevir.Core.Editor
             toast.transform.SetParent(canvasGo.transform, false); // above the full-screen panels, so their messages show
             toast.transform.SetAsLastSibling();
             HardenShadows(canvasGo);
-            FitAllText(canvasGo);
 
             CevirUIRoot root = canvasGo.AddComponent<CevirUIRoot>();
             Set(root, "tabBar", tabBar);
@@ -140,8 +139,8 @@ namespace Cevir.Core.Editor
             _circle = Sprite("UI", "circle") ?? AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
 
             // A project font in Assets/Core/Fonts wins: the TMP default (LiberationSans) has no Ə/ə glyph.
-            // Tektur (the app's main font) first, then any other font asset there.
-            _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontFolder + "/Tektur SDF.asset");
+            // Nunito (the app's main font) first, then any other font asset there.
+            _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontFolder + "/Nunito SDF.asset");
             string[] fonts = _font == null ? AssetDatabase.FindAssets("t:TMP_FontAsset", new[] { FontFolder }) : new string[0];
             foreach (string guid in fonts)
             {
@@ -560,7 +559,6 @@ namespace Cevir.Core.Editor
         {
             SetLayerRecursively(root, LayerMask.NameToLayer("UI"));
             HardenShadows(root);
-            FitAllText(root);
             string path = PrefabFolder + "/" + name + ".prefab";
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);

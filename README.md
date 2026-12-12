@@ -37,7 +37,7 @@ Chevir I/O bu boşluğu doldurur: öyrənən işarəni telefonun ön kamerasına
 | **Canlı fon** | Dərs ekranının arxasında Bakı panoraması saata (səhər, günorta, axşam, gecə) və real havaya (yağış, qar) görə dəyişir. |
 | **Ağıllı bildirişlər** | Həftənin hər günü üçün fərqli səhər və gecə salamı, öz seçdiyin saatlarda məşq xatırlatması və hər səhər liqada neçə pillə qalxdığın barədə bir mesaj. Tətbiqə artıq girmisənsə, artıq xatırlatma gəlmir. |
 | **3 dil** | Bütün interfeys, dərslər, hekayələr və bildirişlər Azərbaycan, ingilis və rus dillərində. Dil istənilən vaxt Profildən dəyişir. |
-| **Gecə rejimi** | Gündüz və gecə temaları, oyun üslublu Tektur şrifti və piksel-art üslubu. |
+| **Gecə rejimi** | Gündüz və gecə temaları, göz yormayan Nunito şrifti və piksel-art üslubu. |
 | **Hesab və sinxronizasiya** | E-poçtla qeydiyyat, telefonlar arasında irəliləyişin saxlanması, profil şəkli, ad, ləqəb və telefon nömrəsi. |
 | **Məxfilik və etik məlumat toplama** | İşarə nümunələri yalnız istifadəçinin açıq razılığı ilə saxlanılır və istənilən vaxt silinə bilər. Telefon nömrəsi yalnız sahibinə görünür. |
 
