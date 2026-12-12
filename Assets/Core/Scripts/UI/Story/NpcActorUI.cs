@@ -18,7 +18,7 @@ namespace Cevir.Core.UI
         [SerializeField] private float farLift = 300f;
 
         [Header("Cross-fade (seconds)")]
-        [SerializeField] private float poseFade = 0.18f;
+        [SerializeField] private float poseFade = 0.3f;
         [SerializeField] private float faceFade = 0.05f;
 
         [Header("Blinking")]
@@ -236,6 +236,9 @@ namespace Cevir.Core.UI
                     break;
                 case NpcPose.Wave:
                     sprite = _mouthOpen && _character.waveTalking != null ? _character.waveTalking : _character.wave;
+                    break;
+                case NpcPose.Question when _character.question != null:
+                    sprite = _mouthOpen && _character.questionTalking != null ? _character.questionTalking : _character.question;
                     break;
                 default:
                     if (_blinking && !_mouthOpen && _character.blink != null) sprite = _character.blink;

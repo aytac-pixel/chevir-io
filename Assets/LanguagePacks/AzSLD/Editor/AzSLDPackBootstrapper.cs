@@ -668,6 +668,19 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
                         beat.type = StoryBeatType.NpcLine;
                         beat.approach = beats.Count == 0;
                         beat.pose = beats.Count == 0 ? NpcPose.Wave : NpcPose.Idle;
+                        // A question gets the questioning pose; after a greeting ("Sabahınız xeyir! Necəsən?") it
+                        // follows the wave.
+                        if (part[1].TrimEnd().EndsWith("?"))
+                        {
+                            if (beat.pose == NpcPose.Wave || part[1].Contains("!"))
+                            {
+                                beat.changePose = true;
+                                beat.secondPose = NpcPose.Question;
+                                beat.secondPoseAt = 1.1f;
+                            }
+                            else beat.pose = NpcPose.Question;
+                        }
+                        else beat.changePose = false;
                         beat.npcSigns = Signs(words, part[3].Split(';'));
                         if (beat.npcSigns.Count < part[3].Split(';').Length)
                             Debug.LogWarning("[Chevir] Story " + number + ": a sign in \"" + part[3] + "\" is not in the dictionary.");
@@ -694,7 +707,9 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
                 talking = LoadCharacter("aysel_talk"),
                 blink = LoadCharacter("aysel_blink"),
                 happy = LoadCharacter("aysel_happy"),
-                wave = LoadCharacter("aysel_wave")
+                wave = LoadCharacter("aysel_wave"),
+                question = LoadCharacter("aysel_question", true),
+                questionTalking = LoadCharacter("aysel_question_talk", true)
             };
             story.EditorSetContent(number, unlock, 20, LoadSprite("story_bg_01"), LoadSprite("pov_hands_bag"), npc, beats);
         }
@@ -732,10 +747,10 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
             return sprite;
         }
 
-        private static Sprite LoadCharacter(string name)
+        private static Sprite LoadCharacter(string name, bool optional = false)
         {
             var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Core/Sprites/Characters/" + name + ".png");
-            if (sprite == null) Debug.LogWarning("[Chevir] Character sprite not found (is it imported as a Sprite?): " + name);
+            if (sprite == null && !optional) Debug.LogWarning("[Chevir] Character sprite not found (is it imported as a Sprite?): " + name);
             return sprite;
         }
 

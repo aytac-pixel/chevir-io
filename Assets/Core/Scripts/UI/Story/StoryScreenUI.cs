@@ -256,6 +256,7 @@ namespace Cevir.Core.UI
             if (bubble != null) bubble.Show(speaker, _session.FormatText(beat), clip != null);
             PlayVoice(clip);
             if (npc != null && clip != null && voice != null) npc.SpeakFrom(voice); // mouth follows the voice
+            if (npc != null && beat.changePose) StartCoroutine(SecondPose(beat));
             if (signPanel != null) signPanel.Play(beat.npcSigns);
 
             float started = Time.time;
@@ -277,6 +278,14 @@ namespace Cevir.Core.UI
             {
                 SetContinue(true);
             }
+        }
+
+        /// <summary>"Sabahınız xeyir! Necəsən?": wave for the greeting, then the questioning pose for the question.</summary>
+        private IEnumerator SecondPose(StoryBeat beat)
+        {
+            int index = _session.BeatIndex;
+            yield return new WaitForSeconds(beat.secondPoseAt);
+            if (_session != null && _session.BeatIndex == index && npc != null) npc.SetPose(beat.secondPose);
         }
 
         private IEnumerator WalkIn()

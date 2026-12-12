@@ -29,7 +29,8 @@ namespace Cevir.Core.Stories
     {
         Idle,
         Wave,
-        Happy
+        Happy,
+        Question
     }
 
     public enum NameScope
@@ -67,6 +68,14 @@ namespace Cevir.Core.Stories
 
         public NpcPose pose = NpcPose.Idle;
 
+        [Tooltip("Optional second pose during the line, e.g. a wave for \"Good morning!\", then a questioning look for \"How are you?\".")]
+        public bool changePose;
+
+        public NpcPose secondPose = NpcPose.Idle;
+
+        [Tooltip("Seconds into the line when the second pose starts.")]
+        public float secondPoseAt = 1.1f;
+
         [Tooltip("The NPC walks up to the learner before this line (first line of a scene).")]
         public bool approach;
 
@@ -92,6 +101,11 @@ namespace Cevir.Core.Stories
 
         /// <summary>Optional: a big smile, shown when the learner answers right.</summary>
         public Sprite happy;
+
+        /// <summary>Optional: asking a question (raised brows, open palms). Without it the neutral frames are used.</summary>
+        public Sprite question;
+
+        public Sprite questionTalking;
     }
 
     /// <summary>
