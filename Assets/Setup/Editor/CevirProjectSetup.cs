@@ -26,17 +26,17 @@ namespace Cevir.Setup.Editor
 
         private const string FontSource = "Assets/Core/Fonts/DejaVuSans.ttf";
         private const string FontAssetPath = "Assets/Core/Fonts/DejaVuSans SDF.asset";
-        private const string MainFontSource = "Assets/Core/Fonts/Nunito-SemiBold.ttf";
-        private const string MainFontAssetPath = "Assets/Core/Fonts/Nunito SDF.asset";
-        private const string BoldFontSource = "Assets/Core/Fonts/Nunito-ExtraBold.ttf";
-        private const string BoldFontAssetPath = "Assets/Core/Fonts/Nunito ExtraBold SDF.asset";
+        public const string MainFontSource = "Assets/Core/Fonts/Tektur-Medium.ttf";
+        public const string MainFontAssetPath = "Assets/Core/Fonts/Tektur SDF.asset";
+        private const string BoldFontSource = "Assets/Core/Fonts/Tektur-Bold.ttf";
+        private const string BoldFontAssetPath = "Assets/Core/Fonts/Tektur Bold SDF.asset";
 
         /// <summary>
-        /// Nunito is a clean, rounded sans (not a pixel font) that reads easily on small phone screens and sits well next
-        /// to the pixel art. It covers every Azerbaijani letter (Ə/ə included) and full Cyrillic for the Russian interface.
-        /// At 1.05 a line is a little narrower than the old pixel font setting, so every label still fits.
+        /// Tektur: an angular, blocky game font that suits the pixel art without being a pixel font itself, and stays
+        /// easy to read on a phone. It covers every Azerbaijani letter (Ə/ə included) and full Cyrillic for the Russian
+        /// interface. It is about 5% wider than the old Nunito, so at 1.0 a line keeps the width it had before.
         /// </summary>
-        private const float MainFontScale = 1.05f;
+        private const float MainFontScale = 1.0f;
 
         /// <summary>Atlas sampling size: large enough for sharp edges, small enough that all letters fit one 2048 atlas.</summary>
         private const int MainSamplingSize = 72;
@@ -90,16 +90,22 @@ namespace Cevir.Setup.Editor
         }
 
         /// <summary>
-        /// Nunito SemiBold for normal text and Nunito ExtraBold for bold text (a real bold face through the font weight
+        /// Tektur Medium for normal text and Tektur Bold for bold text (a real bold face through the font weight
         /// table, so no faux bold), with DejaVu Sans as the fallback for anything they lack (arrows, symbols).
         /// All atlases are dynamic.
         /// </summary>
         private static void EnsureFontAsset()
         {
+            // The app used Nunito before Tektur; its generated font assets have no source font any more.
+            foreach (string old in new[] { "Assets/Core/Fonts/Nunito SDF.asset", "Assets/Core/Fonts/Nunito ExtraBold SDF.asset" })
+            {
+                if (AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(old) != null) AssetDatabase.DeleteAsset(old);
+            }
+
             TMP_FontAsset fallback = CreateFontAsset(FontSource, FontAssetPath, "DejaVuSans SDF");
-            TMP_FontAsset main = CreateFontAsset(MainFontSource, MainFontAssetPath, "Nunito SDF", MainSamplingSize, 8, 2048);
+            TMP_FontAsset main = CreateFontAsset(MainFontSource, MainFontAssetPath, "Tektur SDF", MainSamplingSize, 8, 2048);
             if (main == null) return;
-            TMP_FontAsset bold = CreateFontAsset(BoldFontSource, BoldFontAssetPath, "Nunito ExtraBold SDF", MainSamplingSize, 8, 2048);
+            TMP_FontAsset bold = CreateFontAsset(BoldFontSource, BoldFontAssetPath, "Tektur Bold SDF", MainSamplingSize, 8, 2048);
 
             SetScale(main);
             if (bold != null)

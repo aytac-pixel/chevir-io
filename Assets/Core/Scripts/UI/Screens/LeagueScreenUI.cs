@@ -94,8 +94,8 @@ namespace Cevir.Core.UI
                 var image = periodTabs[i] != null ? periodTabs[i].targetGraphic as Image : null;
                 if (image != null)
                 {
-                    image.sprite = on ? theme.buttonGradient : theme.panel;
-                    image.color = Color.white;
+                    if (theme != null && UIKit.ActiveTheme == null) UIKit.ActiveTheme = theme;
+                    UIKit.StyleToggle(image, on, Color.white);
                 }
 
                 if (periodTabLabels != null && i < periodTabLabels.Length && periodTabLabels[i] != null)

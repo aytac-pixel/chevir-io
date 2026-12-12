@@ -211,13 +211,19 @@ namespace Cevir.Core.UI
         public static readonly Color Cyan = new Color32(0x00, 0x52, 0xFF, 0xFF);
         public static readonly Color CyanLight = new Color32(0xDF, 0xE8, 0xFD, 0xFF);
         public static readonly Color Glass = Color.white;
-        public static readonly Color GlassBorder = new Color32(0x0A, 0x19, 0x31, 0xFF);
+        public static readonly Color GlassBorder = new Color32(0x45, 0x4E, 0x5E, 0xFF); // = Edge: dark grey, not black
         public static readonly Color Shadow = new Color32(0x0A, 0x19, 0x31, 0xFF); // hard pixel shadow
         public static readonly Color PathDot = new Color32(0xB4, 0xC3, 0xDA, 0xFF); // soft grey-blue, so the blue unit names stand out
 
         /// <summary>Dark ink of the pixel style: borders, hard shadows, main text.</summary>
         public static readonly Color Ink = new Color32(0x0A, 0x19, 0x31, 0xFF);
         public static readonly Vector2 ShadowOffset = new Vector2(8f, -8f);
+
+        /// <summary>Dark grey of the panel borders (in the sprites) and divider lines.</summary>
+        public static readonly Color Edge = new Color32(0x45, 0x4E, 0x5E, 0xFF);
+
+        /// <summary>Hard pixel shadow: the ink at low alpha, so it reads as a soft grey on any background.</summary>
+        public static readonly Color ShadowSoft = new Color32(0x0A, 0x19, 0x31, 0x48);
 
         // Night theme anchors (RGB), used by ThemeSweeper and by art that draws itself (home decor).
         public const int NightBackground = 0x0E1526;

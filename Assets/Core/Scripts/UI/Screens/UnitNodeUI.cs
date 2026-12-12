@@ -90,8 +90,8 @@ namespace Cevir.Core.UI
             float size = locked ? LockedPictureTile : TileSize;
             if (edge != null)
             {
-                edge.sprite = theme.panel;
-                edge.color = UIPalette.Ink;
+                edge.sprite = theme.panelAccent != null ? theme.panelAccent : theme.panel;
+                edge.color = UIPalette.ShadowSoft;
                 edge.rectTransform.sizeDelta = new Vector2(size, size);
                 edge.rectTransform.anchoredPosition = locked ? new Vector2(6f, -6f) : new Vector2(10f, -10f);
             }
@@ -134,8 +134,8 @@ namespace Cevir.Core.UI
             float size = locked ? LockedTileSize : TileSize;
             if (edge != null)
             {
-                edge.sprite = tileShape;
-                edge.color = UIPalette.Ink;
+                edge.sprite = entry.IsCheckpoint || theme.panelAccent == null ? tileShape : theme.panelAccent;
+                edge.color = UIPalette.ShadowSoft;
                 edge.rectTransform.sizeDelta = new Vector2(size, size);
                 edge.rectTransform.anchoredPosition = locked ? new Vector2(6f, -6f) : new Vector2(10f, -10f);
             }

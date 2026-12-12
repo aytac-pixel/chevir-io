@@ -19,9 +19,29 @@ namespace Cevir.Core.UI
         {
             _font = font != null ? font : TMP_Settings.defaultFontAsset;
             _theme = theme;
+            if (theme != null) ActiveTheme = theme;
         }
 
         public CevirTheme Theme => _theme;
+
+        /// <summary>Theme of the last kit made (or set by the UI root), for the static styling helpers below.</summary>
+        public static CevirTheme ActiveTheme { get; set; }
+
+        /// <summary>Smallest size a label may shrink to (share of its size) before it would spill out of its box.</summary>
+        public const float MinTextScale = 0.75f;
+
+        /// <summary>
+        /// Lets a label wrap and, when its box is still too small (longer Russian or English text, a narrow phone),
+        /// shrink down to <see cref="MinTextScale"/> of its size instead of spilling over the edge.
+        /// </summary>
+        public static void FitText(TMP_Text label, float size)
+        {
+            if (label == null) return;
+            label.enableAutoSizing = true;
+            label.fontSizeMax = size;
+            label.fontSizeMin = Mathf.Max(1f, Mathf.Round(size * MinTextScale));
+            label.fontSize = size;
+        }
 
         public static RectTransform Rect(string name, Transform parent)
         {
@@ -104,7 +124,7 @@ namespace Cevir.Core.UI
         {
             Image card = Image(parent, name, _theme != null ? _theme.panel : null, Color.white, true);
             Shadow shadow = card.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = UIPalette.Ink;
+            shadow.effectColor = UIPalette.ShadowSoft;
             shadow.effectDistance = UIPalette.ShadowOffset;
             Column(card.gameObject, padding, spacing);
             return card.rectTransform;
@@ -122,6 +142,7 @@ namespace Cevir.Core.UI
             label.alignment = alignment;
             label.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
             label.enableWordWrapping = true;
+            FitText(label, size);
             label.raycastTarget = false;
             return label;
         }
@@ -271,10 +292,46 @@ namespace Cevir.Core.UI
         {
             if (button == null) return;
             var image = button.targetGraphic as Image;
-            if (image != null) image.color = on ? UIPalette.Primary : UIPalette.Surface;
+            if (image != null) StyleToggle(image, on, UIPalette.Surface);
             foreach (TextMeshProUGUI label in button.GetComponentsInChildren<TextMeshProUGUI>(true))
             {
                 label.color = on ? Color.white : UIPalette.TextSecondary;
+            }
+        }
+
+        /// <summary>
+        /// Selected: blue up to the edge (blue border) with the grey hard shadow. Not selected: <paramref name="offFill"/>
+        /// with a thin light border and no shadow, so only the chosen one looks chosen.
+        /// </summary>
+        public static void StyleToggle(Image image, bool on, Color offFill)
+        {
+            if (image == null) return;
+            CevirTheme theme = ActiveTheme;
+            Sprite sprite = theme == null ? null : on ? theme.panelAccent : theme.panelSoft;
+            if (sprite != null)
+            {
+                image.sprite = sprite;
+                image.type = UnityEngine.UI.Image.Type.Sliced;
+            }
+
+            image.color = on ? UIPalette.Primary : offFill;
+            Shadow shadow = null;
+            foreach (Shadow s in image.GetComponents<Shadow>())
+            {
+                if (!(s is Outline)) { shadow = s; break; }
+            }
+
+            if (on && shadow == null)
+            {
+                shadow = image.gameObject.AddComponent<Shadow>();
+                shadow.effectDistance = UIPalette.ShadowOffset * 0.5f;
+                shadow.useGraphicAlpha = true;
+            }
+
+            if (shadow != null)
+            {
+                shadow.effectColor = UIPalette.ShadowSoft;
+                shadow.enabled = on;
             }
         }
 
