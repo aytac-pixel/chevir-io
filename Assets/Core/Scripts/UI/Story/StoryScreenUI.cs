@@ -255,6 +255,7 @@ namespace Cevir.Core.UI
             AudioClip clip = beat.voice.Get();
             if (bubble != null) bubble.Show(speaker, _session.FormatText(beat), clip != null);
             PlayVoice(clip);
+            if (npc != null && clip != null && voice != null) npc.SpeakFrom(voice); // mouth follows the voice
             if (signPanel != null) signPanel.Play(beat.npcSigns);
 
             float started = Time.time;
@@ -553,6 +554,7 @@ namespace Cevir.Core.UI
             if (celebration != null) celebration.Play(FeedbackMessages.Get(SignFeedback.Correct, Loc.Language));
             yield return new WaitForSecondsRealtime(1.3f);
             SetHud(false, false);
+            if (npc != null) npc.SetPose(NpcPose.Happy); // the character smiles at a right answer
             yield return StartCoroutine(SlideHands(false));
             _busy = false;
             Sync();

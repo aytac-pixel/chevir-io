@@ -32,7 +32,7 @@ namespace Cevir.Core.Editor
             // Pivot at the feet so the NPC grows toward the camera while walking in.
             RectTransform npcRt = Rect("Npc", sceneRoot);
             Place(npcRt, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 330f), new Vector2(490f, 1225f));
-            Image npcBody = Img(npcRt, "Body", Sprite("Story", "npc_idle"), Color.white);
+            Image npcBody = Img(npcRt, "Body", Sprite("Characters", "aysel_neutral"), Color.white);
             Stretch(npcBody.rectTransform);
             NpcActorUI npc = npcRt.gameObject.AddComponent<NpcActorUI>();
             Set(npc, "body", npcBody);

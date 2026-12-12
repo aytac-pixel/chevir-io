@@ -689,13 +689,12 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
             var npc = new StoryCharacter
             {
                 displayName = new LocalizedString("{name}", "{name}", "{name}"),
-                idle = LoadSprite("npc_idle"),
-                talking = LoadSprite("npc_talk"),
-                wave = LoadSprite("npc_wave_idle"),
-                waveTalking = LoadSprite("npc_wave"),
-                blink = LoadSprite("npc_blink"),
-                wave2 = LoadSprite("npc_wave2_idle"),
-                wave2Talking = LoadSprite("npc_wave2")
+                // Aysel, drawn by Aytac (Assets/Core/Sprites/Characters/aysel_*.png).
+                idle = LoadCharacter("aysel_neutral"),
+                talking = LoadCharacter("aysel_talk"),
+                blink = LoadCharacter("aysel_blink"),
+                happy = LoadCharacter("aysel_happy"),
+                wave = LoadCharacter("aysel_wave")
             };
             story.EditorSetContent(number, unlock, 20, LoadSprite("story_bg_01"), LoadSprite("pov_hands_bag"), npc, beats);
         }
@@ -730,6 +729,13 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
         {
             var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(StorySprites + "/" + name + ".png");
             if (sprite == null) Debug.LogWarning("[Chevir] Story sprite not found (is it imported as a Sprite?): " + name);
+            return sprite;
+        }
+
+        private static Sprite LoadCharacter(string name)
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Core/Sprites/Characters/" + name + ".png");
+            if (sprite == null) Debug.LogWarning("[Chevir] Character sprite not found (is it imported as a Sprite?): " + name);
             return sprite;
         }
 

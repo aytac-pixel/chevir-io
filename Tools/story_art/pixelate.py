@@ -11,7 +11,7 @@ import sys
 from PIL import Image
 
 SCALE = 4
-OUTLINE = (42, 30, 48, 255)
+OUTLINE = (38, 28, 40, 255)
 COLORS = 48
 
 
@@ -70,6 +70,20 @@ def main(raw_dir, out_dir):
         print("wrote", n, q.size)
 
 
+def illustration(src, dst, factor=2, colors=20, outline_px=2):
+    """Pixel illustration in the style of Aytac's Aysel: 2x downscale, flat colour bands, thick dark outline."""
+    im = Image.open(src).convert("RGBA")
+    w, h = im.size[0] // factor, im.size[1] // factor
+    small = im.resize((w, h), Image.Resampling.BOX)
+    alpha = small.getchannel("A").point(lambda a: 255 if a > 120 else 0)
+    flat = small.convert("RGB").quantize(colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGBA")
+    flat.putalpha(alpha)
+    for _ in range(outline_px):
+        flat = outline(flat)
+    flat.save(dst)
+    print("wrote", dst, flat.size)
+
+
 def scene(src, dst, colors=56):
     im = Image.open(src).convert("RGB")
     small = im.resize((im.size[0] // SCALE, im.size[1] // SCALE), Image.Resampling.BOX)
@@ -78,7 +92,9 @@ def scene(src, dst, colors=56):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "--scene":
+    if sys.argv[1] == "--illustration":
+        illustration(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == "--scene":
         scene(sys.argv[2], sys.argv[3])
     else:
         main(sys.argv[1], sys.argv[2])

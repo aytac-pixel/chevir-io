@@ -249,13 +249,15 @@ def build_pov_hands():
     """First-person foreground: the learner's own forearms coming up from the bottom corners, empty hands.
     216x124 sprite (the file keeps its old name)."""
     scene = bpy.context.scene
-    scene.render.resolution_x = 216 * SCALE
-    scene.render.resolution_y = 124 * SCALE
+    # 540x310 sprite (drawn 2x on a 1080-wide screen, the same pixel size as Aysel), rendered at 2x.
+    scene.render.resolution_x = 540 * 2
+    scene.render.resolution_y = 310 * 2
     cam = scene.camera
     cam.data.ortho_scale = 2.16
-    cam.location = (0, -10, 0.62)
-    COLORS["hoodie"] = "#2f4f7f"
-    COLORS["cuff"] = "#263f66"
+    cam.location = (0, -10, 0.62)  # 2.16 x 1.24 units
+    # Matches Aysel's palette: denim-blue jacket with a lighter knit cuff.
+    COLORS["hoodie"] = "#3d6fa8"
+    COLORS["cuff"] = "#5b8cc4"
     for s in (-1, 1):
         # Forearm in the sleeve, from the bottom corner up to the wrist
         capsule("sleeve%d" % s, (s * 1.25, 0.0, -0.45), (s * 0.82, -0.05, 0.5), 0.2, "hoodie", 0.16)
