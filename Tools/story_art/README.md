@@ -6,7 +6,7 @@ Cycles and pixelated, so they stay small in the app (a few KB each) and can be r
 ```
 pip install bpy pillow            # or use Blender itself: blender -b -P <script> -- <out_dir>
 python Tools/story_art/blender_npc.py raw/                 # 7 character frames (idle, talk, blink, wave x2)
-python Tools/story_art/blender_npc.py pov/ pov_hands_bag   # first-person hands on the backpack straps
+python Tools/story_art/blender_npc.py pov/ pov_hands_bag   # first-person hands (empty)
 python Tools/story_art/pixelate.py raw/ Assets/Core/Sprites/Story/
 python Tools/story_art/pixelate.py pov/ Assets/Core/Sprites/Story/
 python Tools/story_art/blender_street.py scene/            # Baku street, morning (about 3 minutes on a CPU)

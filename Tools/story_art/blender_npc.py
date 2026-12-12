@@ -246,8 +246,8 @@ FRAMES = {
 
 
 def build_pov_hands():
-    """First-person foreground: the learner's own forearms coming up from the bottom corners, hands gripping the
-    shoulder straps of their backpack. 216x124 sprite."""
+    """First-person foreground: the learner's own forearms coming up from the bottom corners, empty hands.
+    216x124 sprite (the file keeps its old name)."""
     scene = bpy.context.scene
     scene.render.resolution_x = 216 * SCALE
     scene.render.resolution_y = 124 * SCALE
@@ -256,20 +256,18 @@ def build_pov_hands():
     cam.location = (0, -10, 0.62)
     COLORS["hoodie"] = "#2f4f7f"
     COLORS["cuff"] = "#263f66"
-    COLORS["strap"] = "#3b3b45"
-    COLORS["buckle"] = "#d9a93a"
     for s in (-1, 1):
-        # Strap from the shoulder (below the frame) up into the fist
-        capsule("strap%d" % s, (s * 0.46, 0.05, -0.25), (s * 0.68, 0.05, 0.8), 0.07, "strap")
-        ellipsoid("buckle%d" % s, (s * 0.55, -0.04, 0.2), (0.08, 0.03, 0.055), "buckle")
         # Forearm in the sleeve, from the bottom corner up to the wrist
         capsule("sleeve%d" % s, (s * 1.25, 0.0, -0.45), (s * 0.82, -0.05, 0.5), 0.2, "hoodie", 0.16)
         capsule("cuff%d" % s, (s * 0.86, -0.05, 0.42), (s * 0.8, -0.06, 0.55), 0.165, "cuff", 0.16)
-        # Fist around the strap: palm plus four knuckles and a thumb
-        ellipsoid("fist%d" % s, (s * 0.7, -0.12, 0.66), (0.16, 0.1, 0.13), "skin")
-        for k in range(4):
-            ellipsoid("knuckle%d%d" % (s, k), (s * (0.6 + 0.0), -0.2, 0.74 - k * 0.055), (0.06, 0.05, 0.035), "skin")
-        capsule("thumb%d" % s, (s * 0.78, -0.17, 0.74), (s * 0.66, -0.22, 0.8), 0.04, "skin")
+        # Empty, relaxed hand: back of the hand toward the camera, fingers slightly spread and pointing up
+        ellipsoid("palm%d" % s, (s * 0.76, -0.1, 0.7), (0.14, 0.07, 0.15), "skin", rot=(0, math.radians(s * 18), 0))
+        for k, ang in enumerate((8, 0, -8, -16)):
+            a = math.radians(s * (ang - 22))
+            base = Vector((s * 0.76 - s * (0.09 - k * 0.06) + math.sin(a) * 0.1, -0.12, 0.7 + math.cos(a) * 0.1))
+            tip = base + Vector((math.sin(a) * 0.13, 0, math.cos(a) * 0.13))
+            capsule("finger%d%d" % (s, k), base, tip, 0.035, "skin", 0.03)
+        capsule("thumb%d" % s, (s * 0.66, -0.13, 0.66), (s * 0.56, -0.15, 0.76), 0.038, "skin", 0.033)
 
 
 def main():
