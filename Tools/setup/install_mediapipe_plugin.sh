@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Downloads the prebuilt MediaPipe Unity Plugin package (homuler/MediaPipeUnityPlugin) into Packages/
 # and registers it in Packages/manifest.json. Usage: bash Tools/setup/install_mediapipe_plugin.sh [tag]
-# Without a tag the latest release is used. Set GH_TOKEN to avoid GitHub API rate limits (CI does).
+# Without a tag v0.16.3 is used (the version the app is built against; newer releases break the build). Set GH_TOKEN to avoid GitHub API rate limits (CI does).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 REPO="homuler/MediaPipeUnityPlugin"
-TAG="${1:-latest}"
+TAG="${1:-v0.16.3}"
 API="https://api.github.com/repos/${REPO}/releases/${TAG}"
 [ "$TAG" != "latest" ] && API="https://api.github.com/repos/${REPO}/releases/tags/${TAG}"
 

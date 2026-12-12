@@ -1,6 +1,6 @@
 # Windows version of install_mediapipe_plugin.sh.
 # Usage (PowerShell, from the project folder):  .\Tools\setup\install_mediapipe_plugin.ps1 [-Tag v0.16.3]
-param([string]$Tag = "latest")
+param([string]$Tag = "v0.16.3")
 $ErrorActionPreference = "Stop"
 
 $root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
