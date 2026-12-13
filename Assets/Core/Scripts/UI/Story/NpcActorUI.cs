@@ -14,6 +14,11 @@ namespace Cevir.Core.UI
     public sealed class NpcActorUI : MonoBehaviour
     {
         [SerializeField] private Image body;
+        [Header("Size and place (1080 x 1920 reference screen)")]
+        [Tooltip("Height of the standing character in pixels; the width follows the art.")]
+        [SerializeField] private float heightPixels = 860f;
+        [Tooltip("Where her feet stand, in pixels from the bottom of the screen.")]
+        [SerializeField] private float feetY = 400f;
         [SerializeField] private float farScale = 0.42f;
         [SerializeField] private float farLift = 300f;
 
@@ -82,6 +87,7 @@ namespace Cevir.Core.UI
         {
             if (_homeSet) return;
             _home = Rt.anchoredPosition;
+            if (feetY > 0f) _home.y = feetY;
             _homeSet = true;
         }
 
@@ -115,8 +121,9 @@ namespace Cevir.Core.UI
             _pose = NpcPose.Idle;
             // Keep the height, match the width to the art so the feet stay on the ground line.
             Sprite art = character != null ? character.idle : null;
+            float height = heightPixels > 0f ? heightPixels : Rt.sizeDelta.y;
             if (art != null && art.rect.height > 0f)
-                Rt.sizeDelta = new Vector2(Rt.sizeDelta.y * art.rect.width / art.rect.height, Rt.sizeDelta.y);
+                Rt.sizeDelta = new Vector2(height * art.rect.width / art.rect.height, height);
             StopTalking();
             SetFar();
             _shown = null;
