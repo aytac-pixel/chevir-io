@@ -224,10 +224,14 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
             },
             new[]
             {
+                // Unit 3: three short questions, each answered with a Unit 3 sign.
                 "npc|Salam! Sən bilirsən?|Hi! Do you know?|Salam;Sən bilirsən?",
+                "you|«Bəli» işarəsini göstər|Sign \"yes\"|Bəli",
+                "npc|Onlar bilir?|Do they know?|Onlar;Bilmək",
                 "you|«Bilmirəm» işarəsini göstər|Sign \"I don't know\"|Bilmirəm",
-                "npc|O bilir. Onlar da bilir.|He knows. They know too.|O;Bilmək;Onlar",
-                "you|«Bəli» işarəsini göstər|Sign \"yes\"|Bəli"
+                "npc|Çay istəyirsən?|Do you want some tea?|İstəmək",
+                "you|«İstəmirəm» işarəsini göstər|Sign \"I don't want\"|İstəmirəm",
+                "npc|Yaxşı, görüşərik!|OK, see you!|Yaxşı;Görüşərik"
             },
             new[]
             {
