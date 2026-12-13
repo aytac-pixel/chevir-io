@@ -16,9 +16,9 @@ namespace Cevir.Core.UI
         [SerializeField] private Image body;
         [Header("Size and place (1080 x 1920 reference screen)")]
         [Tooltip("Height of the standing character in pixels; the width follows the art.")]
-        [SerializeField] private float heightPixels = 860f;
+        [SerializeField] private float heightPixels = 940f;
         [Tooltip("Where her feet stand, in pixels from the bottom of the screen.")]
-        [SerializeField] private float feetY = 400f;
+        [SerializeField] private float feetY = 290f;
         [SerializeField] private float farScale = 0.42f;
         [SerializeField] private float farLift = 300f;
 
