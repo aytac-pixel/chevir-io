@@ -44,9 +44,11 @@ namespace Cevir.Core.Stories
     {
         public AudioClip en;
         public AudioClip az;
+        public AudioClip ru;
 
         public AudioClip Get()
         {
+            if (Loc.IsRu && ru != null) return ru;
             return Loc.IsAz && az != null ? az : (en != null ? en : az);
         }
     }

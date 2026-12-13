@@ -662,6 +662,7 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
         private static void FillScriptedStory(StoryData story, int number, UnitData unlock, string[] script, Dictionary<string, SignDefinition> words)
         {
             var beats = new List<StoryBeat>();
+            int npcLine = 0;
             foreach (string line in script)
             {
                 string[] part = line.Split('|');
@@ -686,6 +687,10 @@ namespace Cevir.LanguagePacks.AzSLD.Editor
                         }
                         else beat.changePose = false;
                         beat.npcSigns = Signs(words, part[3].Split(';'));
+                        // Voice: Stories/Audio/story<N>_<line>_az.wav / _en.wav / _ru.wav (line = Aysel's 1st, 2nd... line).
+                        npcLine++;
+                        string clip = "story" + number + "_" + npcLine + "_";
+                        beat.voice = new LocalizedAudio { az = LoadAudio(clip + "az"), en = LoadAudio(clip + "en"), ru = LoadAudio(clip + "ru") };
                         if (beat.npcSigns.Count < part[3].Split(';').Length)
                             Debug.LogWarning("[Chevir] Story " + number + ": a sign in \"" + part[3] + "\" is not in the dictionary.");
                         break;
