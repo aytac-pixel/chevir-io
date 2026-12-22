@@ -7,6 +7,11 @@
 #   UNITY_LICENSE  contents of Unity_lic.ulf (a free Personal licence works)
 #   UNITY_EMAIL    Unity account e-mail
 #   UNITY_PASSWORD Unity account password
+#
+# Two more secrets give every APK the same signature, so a new version installs over the old one:
+#   ANDROID_KEYSTORE_BASE64    the signing keystore (.p12, alias "chevir"), base64 encoded
+#   ANDROID_KEYSTORE_PASSWORD  its password
+# Without them the APK keeps Unity's debug signature, which is different in every build.
 name: Build Android APK
 
 on:
@@ -118,6 +123,24 @@ jobs:
           cp "$apk" "release/$APK_NAME"
           cp "$apk" "release/$OLD_APK_NAME"
           ls -lh release
+
+      - name: Sign APK with the permanent key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] && [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::warning::No signing key in the secrets: this APK has a one-off debug signature and will not install over an older version."
+            exit 0
+          fi
+          command -v apksigner >/dev/null || (sudo apt-get update -q && sudo apt-get install -y -q apksigner)
+          keystore="$RUNNER_TEMP/chevir.p12"
+          trap 'rm -f "$keystore"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          for apk in "release/$APK_NAME" "release/$OLD_APK_NAME"; do
+            apksigner sign --ks "$keystore" --ks-type PKCS12 --ks-key-alias chevir --ks-pass env:KEYSTORE_PASSWORD "$apk"
+            apksigner verify --print-certs "$apk"
+          done
 
       - uses: actions/upload-artifact@v4
         with:
